@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "250210412757",
+    "project_id": "bakar-herbs",
+    "storage_bucket": "bakar-herbs.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:250210412757:android:b8a59b8a69aae4558bda5c",
+        "android_client_info": {
+          "package_name": "com.ember.bakarHerbs"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBWjS03EzueEkhj2I8WSyBeaTF_w1BsfFs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
