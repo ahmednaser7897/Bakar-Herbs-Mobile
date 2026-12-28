@@ -10,20 +10,24 @@ BaseResponse<T> _$BaseResponseFromJson<T>(
   Map<String, dynamic> json,
   T Function(Object? json) fromJsonT,
 ) => BaseResponse<T>(
-  (json['status_code'] as num?)?.toInt(),
+  (json['statusCode'] as num?)?.toInt(),
   json['status'] as bool?,
   json['message'] as String?,
-  _$nullableGenericFromJson(json['result'], fromJsonT),
+  json['pagination'] == null
+      ? null
+      : PaginationModel.fromJson(json['pagination'] as Map<String, dynamic>),
+  _$nullableGenericFromJson(json['data'], fromJsonT),
 );
 
 Map<String, dynamic> _$BaseResponseToJson<T>(
   BaseResponse<T> instance,
   Object? Function(T value) toJsonT,
 ) => <String, dynamic>{
-  'status_code': ?instance.statusCode,
+  'statusCode': ?instance.statusCode,
   'status': ?instance.status,
   'message': ?instance.message,
-  'result': ?_$nullableGenericToJson(instance.result, toJsonT),
+  'pagination': ?instance.pagination?.toJson(),
+  'data': ?_$nullableGenericToJson(instance.data, toJsonT),
 };
 
 T? _$nullableGenericFromJson<T>(

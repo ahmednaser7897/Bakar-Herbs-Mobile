@@ -1,30 +1,69 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:bakar_herbs/core/app_validation.dart';
+import 'package:bakar_herbs/core/helpers/format_helper.dart';
+import 'package:bakar_herbs/features/customer_invoices/data/models/customer_invoice_model.dart';
+import 'package:bakar_herbs/features/lookups/data/enums/unit_type.dart';
+import 'package:bakar_herbs/features/products/data/models/product_model.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:bakar_herbs/my_app.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  // The app gets this from its localization delegates
+  setUpAll(() => initializeDateFormatting('en'));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  group('FormatHelper', () {
+    test('reads Arabic digits, the Arabic decimal mark and commas', () {
+      expect(FormatHelper.parse('١٢٫٥'), 12.5);
+      expect(FormatHelper.parse('1,200'), 1200);
+      expect(FormatHelper.parse(''), null);
+      expect(FormatHelper.parse('abc'), null);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    test('writes numbers with no needless zeros', () {
+      expect(FormatHelper.number(1200), '1,200');
+      expect(FormatHelper.quantity(0.125), '0.125');
+      expect(FormatHelper.input(5.0), '5');
+      expect(FormatHelper.input(null), '');
+    });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    test('writes dates the way the server reads them', () {
+      expect(FormatHelper.serverDate(DateTime(2026, 1, 5)), '2026-01-05');
+      expect(FormatHelper.date('2026-01-05'), '5/1/2026');
+    });
+  });
+
+  group('Validations', () {
+    test('a price is a number above zero', () {
+      expect(Validations.priceValidation('٥'), null);
+      expect(Validations.priceValidation('0'), isNotNull);
+      expect(Validations.priceValidation(''), isNotNull);
+    });
+
+    test('a mobile number is an Egyptian one', () {
+      expect(Validations.phoneValidation('01012345678'), null);
+      expect(Validations.phoneValidation('0101234'), isNotNull);
+    });
+  });
+
+  group('Models', () {
+    test('a product reads the names of the server', () {
+      final product = ProductModel.fromJson({
+        'id': 1,
+        'name': 'كمون',
+        'baseUnitType': 'Weight',
+        'retailPrice': 240,
+        'packs': [
+          {'id': 2, 'unitName': 'شيكارة', 'baseQuantity': 25},
+        ],
+      });
+      expect(product.baseUnitType, UnitType.weight);
+      expect(product.retailPrice, 240.0);
+      expect(product.packs!.first.baseQuantity, 25.0);
+    });
+
+    // The server reads a missing value as its default, but refuses a null
+    test('a request leaves out what is empty', () {
+      final json = CustomerLineRequest(productId: 1, amount: 20).toJson();
+      expect(json, {'productId': 1, 'amount': 20.0});
+    });
   });
 }

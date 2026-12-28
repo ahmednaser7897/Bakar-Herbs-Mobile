@@ -1,7 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
 
-import 'package:bakar_herbs/core/di/di.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:flutter/foundation.dart';
@@ -11,11 +10,11 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import '../../../data/storage/local/app_prefs.dart';
 import '../../api_urls.dart';
 import '../../constants.dart';
+import '../../network/auth_interceptor.dart';
 
 const String applicationJson = "application/json";
-const String contentType = 'content-type';
 const String accept = 'accept';
-const String acceptLanguage = 'lang';
+const String acceptLanguage = 'Accept-Language';
 const String authorization = 'Authorization';
 
 @module
@@ -24,44 +23,45 @@ abstract class DioModule {
   @factoryMethod
   Future<Dio> getDio(AppPreferences preferences) async {
     Dio dio = Dio();
-    (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
-      HttpClient client = HttpClient()
-        ..badCertificateCallback =
-            (X509Certificate cert, String host, int port) => true;
-      return client;
-    };
-    dio.updateHeader(preferences);
+    // Certificates made on this computer are accepted only while developing
     if (kDebugMode) {
-      dio.interceptors.addAll([
+      (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () =>
+          HttpClient()..badCertificateCallback = (_, _, _) => true;
+    }
+    dio.updateHeader(preferences);
+    dio.interceptors.add(AuthInterceptor(dio, preferences));
+    if (kDebugMode) {
+      // Headers and bodies stay out of the log: they carry tokens and passwords
+      dio.interceptors.add(
         PrettyDioLogger(
-          requestBody: true,
-          responseBody: true,
           request: true,
-          requestHeader: true,
-          responseHeader: true,
+          requestHeader: false,
+          requestBody: true,
+          responseHeader: false,
+          responseBody: true,
           logPrint: (object) {
             log(object.toString());
           },
         ),
-      ]);
+      );
     }
-
     return dio;
   }
 }
 
 extension DioHeader on Dio {
   void updateHeader(AppPreferences preferences) {
-    Map<String, String> headers = {
-      contentType: applicationJson,
-      accept: applicationJson,
-      if (getIt<AppPreferences>().userToken.isNotEmpty)
-        authorization: "Bearer ${preferences.userToken}",
-      acceptLanguage: preferences.lang,
-    };
     options = BaseOptions(
+      // The clients have no address of their own: a generator would freeze the
+      // default one in them and --dart-define would change nothing
       baseUrl: ApiUrls.baseApiUrl,
-      headers: headers,
+      headers: {
+        accept: applicationJson,
+        if (preferences.userToken.isNotEmpty)
+          authorization: "Bearer ${preferences.userToken}",
+        acceptLanguage: preferences.lang,
+      },
+      connectTimeout: const Duration(seconds: 20),
       receiveTimeout: const Duration(milliseconds: Constants.apiTimeOut),
       sendTimeout: const Duration(milliseconds: Constants.apiTimeOut),
     );

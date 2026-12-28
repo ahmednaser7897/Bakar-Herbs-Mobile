@@ -30,7 +30,7 @@ class LogoLoaderWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppAssetImage(
-      uri: AppAssets.loadingLogo,
+      uri: AppAssets.appLogo,
       fit: BoxFit.cover,
       height: height ?? 30.h,
       color: color,

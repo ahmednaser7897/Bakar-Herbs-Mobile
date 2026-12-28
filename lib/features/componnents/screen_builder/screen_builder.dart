@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/app_colors.dart';
 import '../empty_screen.dart';
 import '../loading_widget.dart';
 
@@ -163,7 +162,6 @@ class CustomApiBuilderView extends StatelessWidget {
       image: erorrImage,
       onTap: onRetry,
       buttonText: 'Retry'.tr(),
-      imageColor: AppColors.primary,
     );
   }
 
@@ -174,7 +172,6 @@ class CustomApiBuilderView extends StatelessWidget {
       title: emptyTitle ?? 'No data available for now'.tr(),
       description: emptyDescription,
       image: emptyImage,
-      imageColor: AppColors.primary,
       onTap: onEmpty,
       buttonText: onEmpty != null ? (onEmptyButtonText ?? 'Retry'.tr()) : null,
     );

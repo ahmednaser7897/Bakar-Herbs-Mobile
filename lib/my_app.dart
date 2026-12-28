@@ -1,12 +1,11 @@
-import 'package:country_picker/country_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bakar_herbs/core/app_cubit/app_cubit.dart';
 import 'package:bakar_herbs/core/app_router.dart';
 
 import 'core/app_cubit/app_state.dart';
-import 'core/helpers/dynamic_link_service.dart';
 import 'core/theme_manager.dart';
 import 'core/di/di.dart';
 
@@ -22,12 +21,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  @override
-  void initState() {
-    DynamicLinkService().initDeepLinking();
-    super.initState();
-  }
-
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -45,20 +38,18 @@ class _MyAppState extends State<MyApp> {
               return "Bakar Herbs".tr();
             },
             theme: lightTheme(),
-
+            // Dark status bar icons over the cream background. A dark screen,
+            // like the splash, asks for light ones itself.
+            builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle.dark,
+              child: child!,
+            ),
             locale: cubit.locale,
-            localizationsDelegates: [
-              ...context.localizationDelegates,
-
-              CountryLocalizations.delegate,
-            ],
+            localizationsDelegates: context.localizationDelegates,
             supportedLocales: context.supportedLocales,
             onGenerateRoute: AppRouter.generatedRoute,
             initialRoute: Routes.splash,
             onGenerateInitialRoutes: (String initialRoute) {
-              // Always start with only the splash route.
-              // This prevents Flutter from splitting a deep link URI
-              // (e.g. /Car/123) into sub-routes that trigger "no route".
               return [
                 AppRouter.generatedRoute(
                   const RouteSettings(name: Routes.splash),

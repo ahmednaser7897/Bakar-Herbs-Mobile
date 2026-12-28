@@ -1,7 +1,6 @@
 // ignore_for_file: unused_field
 
 import 'dart:convert';
-import 'package:bakar_herbs/core/extensions.dart';
 import 'package:dio/dio.dart';
 import 'package:bakar_herbs/core/di/module/dio_module.dart';
 import 'package:bakar_herbs/features/auth/data/model/user_model.dart';
@@ -17,7 +16,7 @@ class AppPreferences {
   final String _lang = 'lang';
   final String _isLogin = 'isLogin';
   final String _userToken = 'userToken';
-  final String _userData = 'userData';
+  final String _refreshToken = 'refreshToken';
   final String _isLanguageSelected = 'isLanguageSelected';
   final String _firebaseToken = 'firebaseToken';
   final String _userType = 'userType';
@@ -62,7 +61,8 @@ class AppPreferences {
 
   String get dateMethod => _getData(_dateMethod, null);
 
-  String get font => _getData(_font, Constants.enFont);
+  String get font =>
+      lang == Constants.arLanguage ? Constants.arFont : Constants.enFont;
 
   set font(String value) {
     _putData(_font, value);
@@ -87,6 +87,8 @@ class AppPreferences {
   set userToken(String value) {
     _putData(_userToken, value);
   }
+
+  String get refreshToken => _getData(_refreshToken, "");
 
   String get userType => _getData(_userType, "");
 
@@ -133,17 +135,17 @@ class AppPreferences {
     _putData(_userId, value);
   }
 
-  Future<void> login(LoginModel user) async {
-    userToken = user.token.orEmpty();
-    userId = user.user?.id.orZero().toString() ?? "";
-    print("============token $userToken");
-    print("============id ${user.user?.id}");
+  Future<void> login(LoginModel login) async {
+    await _putData(_userToken, login.tokenResponse?.token ?? "");
+    await _putData(_refreshToken, login.tokenResponse?.refreshToken ?? "");
+    userId = login.user?.id ?? "";
     getIt<Dio>().updateHeader(this);
-    await userData(user.user);
+    await userData(login.user);
   }
 
   Future<void> logOut() async {
-    userToken = "";
+    await _putData(_userToken, "");
+    await _sharedPreferences.remove(_refreshToken);
     userId = "";
     getIt<Dio>().updateHeader(this);
     await removeUserData();

@@ -1,11 +1,7 @@
 import 'package:bakar_herbs/core/extensions.dart';
-import 'package:bakar_herbs/core/helpers/luanch_url.dart';
 import 'package:bakar_herbs/core/text_style.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:bakar_herbs/core/app_assets.dart';
 import 'package:bakar_herbs/core/app_colors.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:bakar_herbs/features/componnents/app_asset_image.dart';
 import 'package:bakar_herbs/features/componnents/custom_button.dart';
 
@@ -169,36 +165,6 @@ Widget button({required BottomSheetOption option}) {
           ),
         ),
       ),
-    ),
-  );
-}
-
-void showChooseMapBottomSheet({
-  required BuildContext context,
-  required LatLng latlong,
-}) {
-  showAppOptionBottomSheet(
-    context: context,
-    title: 'Please select your favourite app'.tr(),
-    option1: BottomSheetOption(
-      title: 'Google Maps'.tr(),
-      icon: AppAssets.map1,
-      onTap: () async {
-        LaunchHelper.openGoogle(lat: latlong.latitude, lang: latlong.longitude);
-        Navigator.of(context).pop(); // close the dialog
-      },
-    ),
-    option2: BottomSheetOption(
-      title: 'Waze Maps'.tr(),
-      icon: AppAssets.waze,
-      iconColor: AppColors.primary,
-      onTap: () async {
-        LaunchHelper.openWazeMap(
-          lat: latlong.latitude,
-          lang: latlong.longitude,
-        );
-        Navigator.of(context).pop(); // close the dialog
-      },
     ),
   );
 }

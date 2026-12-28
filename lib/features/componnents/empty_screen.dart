@@ -44,7 +44,7 @@ class _EmptyScreenState extends State<EmptyScreen> {
         children: [
           AppAssetImage(
             uri: widget.image ?? AppAssets.appLogo,
-            width: 50.w,
+            width: 34.w,
             color: widget.imageColor,
             fit: BoxFit.contain,
           ),

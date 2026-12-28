@@ -1,7 +1,7 @@
+import 'package:bakar_herbs/core/app_colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:bakar_herbs/core/extensions.dart';
-import '../../../../core/app_assets.dart';
 import 'loading_widget.dart';
 import 'network_fullscreen_image.dart';
 
@@ -51,7 +51,7 @@ class AppNetworkImage extends StatelessWidget {
         filterQuality: filterQuality,
         color: color,
         placeholder: (context, url) {
-          return const LoaderWidget(size: 40);
+          return const Center(child: LoaderWidget(size: 24));
           // Image(
           //   fit: BoxFit.scaleDown,
           //   image: const AssetImage(AppAssets.appLogo),
@@ -63,12 +63,12 @@ class AppNetworkImage extends StatelessWidget {
           //   color: AppColors.primary,
           // );
         },
-        errorWidget: (context, url, error) => ClipOval(
-          child: Image(
-            fit: BoxFit.scaleDown,
-            image: const AssetImage(AppAssets.appLogo),
-            width: width ?? 15.w,
-            height: height ?? 15.w,
+        errorWidget: (context, url, error) => ColoredBox(
+          color: AppColors.backGround3,
+          child: Icon(
+            Icons.spa_outlined,
+            color: AppColors.primary.withValues(alpha: .45),
+            size: (width ?? 15.w) * .45,
           ),
         ),
       ),

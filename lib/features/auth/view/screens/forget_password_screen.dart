@@ -1,19 +1,16 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bakar_herbs/core/constants.dart';
+import 'package:bakar_herbs/core/app_colors.dart';
+import 'package:bakar_herbs/core/app_sized_box.dart';
+import 'package:bakar_herbs/features/componnents/custom_app_bar.dart';
+import 'package:bakar_herbs/core/app_validation.dart';
+import 'package:bakar_herbs/core/app_router.dart';
 import 'package:bakar_herbs/core/di/di.dart';
-
-import '../../../../core/app_router.dart';
-import '../../../../core/app_sized_box.dart';
-import '../../../componnents/code_picker_textfield.dart';
-import '../../../componnents/custom_app_bar.dart';
-import '../../../componnents/custom_button.dart';
-import '../../../componnents/show_app_toast.dart';
-import '../../controller/login_cubit.dart';
-import '../../data/model/forgot_password_request.dart';
-import '../widgets/auth_header.dart';
-import '../widgets/title_row.dart';
+import 'package:bakar_herbs/core/helpers/format_helper.dart';
+import 'package:bakar_herbs/features/componnents/app_save_button.dart';
+import 'package:bakar_herbs/features/componnents/custom_text_field.dart';
+import 'package:bakar_herbs/features/auth/data/repository/auth_repository.dart';
+import 'package:bakar_herbs/features/auth/view/widgets/auth_header.dart';
 
 class ForgetPasswordScreen extends StatefulWidget {
   const ForgetPasswordScreen({super.key});
@@ -25,7 +22,8 @@ class ForgetPasswordScreen extends StatefulWidget {
 class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
   final TextEditingController _phoneController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  String phoneKey = Constants.supportedPhoneCodes.first;
+
+  String get _phone => FormatHelper.englishDigits(_phoneController.text.trim());
 
   @override
   void dispose() {
@@ -35,73 +33,41 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => getIt<LoginCubit>(),
-      child: Scaffold(
-        appBar: CustomAppBar(title: 'Forget Password'.tr()),
-        body: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AuthHeader(
-                  subtitle: 'Enter your phone number to reset your password'
-                      .tr(),
+    return Scaffold(
+      appBar: CustomAppBar(title: 'Forgot your password?'.tr()),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              AuthHeader(
+                subtitle: 'Write your mobile number and we will send you a code'
+                    .tr(),
+              ),
+              CustomTextField(
+                controller: _phoneController,
+                hint: 'Mobile number'.tr(),
+                type: TextInputType.phone,
+                prefix: const Icon(
+                  Icons.phone_outlined,
+                  color: AppColors.primary,
                 ),
-
-                TitleRow(title: 'Phone'.tr(), icon: Icons.phone),
-                AppSizedBox.h1,
-                CodePickerTextField(
-                  controller: _phoneController,
-                  onInputChanged: (value) {
-                    phoneKey = value.countryCode;
-                  },
+                validator: Validations.phoneValidation,
+              ),
+              AppSizedBox.h3,
+              AppSaveButton(
+                text: 'Send the code'.tr(),
+                onSave: () => _formKey.currentState!.validate()
+                    ? getIt<AuthRepository>().forgotPassword({'phone': _phone})
+                    : null,
+                onSuccess: (_) => Navigator.pushNamed(
+                  context,
+                  Routes.otpVerificationScreen,
+                  arguments: _phone,
                 ),
-
-                AppSizedBox.h6,
-
-                BlocConsumer<LoginCubit, LoginState>(
-                  buildWhen: (previous, current) =>
-                      current is ForgotPasswordLoading ||
-                      current is ForgotPasswordSuccess ||
-                      current is ForgotPasswordError,
-                  builder: (context, state) {
-                    var cubit = LoginCubit.get(context);
-                    return CustomButton(
-                      isLoading: state is ForgotPasswordLoading,
-                      text: 'Send OTP'.tr(),
-                      onTap: () {
-                        if (_formKey.currentState!.validate()) {
-                          cubit.forgotPassword(
-                            ForgotPasswordRequest(
-                              phone: phoneKey + _phoneController.text,
-                            ),
-                          );
-                        }
-                      },
-                    );
-                  },
-                  listener: (BuildContext context, LoginState state) {
-                    if (state is ForgotPasswordSuccess) {
-                      Navigator.pushNamed(
-                        context,
-                        Routes.otpVerificationScreen,
-                        arguments: state.result.challengeId,
-                      );
-                    } else if (state is ForgotPasswordError) {
-                      CustomToast.show(
-                        message: state.error,
-                        type: ToastType.error,
-                      );
-                    }
-                  },
-                ),
-
-                AppSizedBox.h3,
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

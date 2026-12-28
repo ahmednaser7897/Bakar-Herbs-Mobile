@@ -1,102 +1,95 @@
-import 'dart:io';
-
+import 'package:bakar_herbs/core/api_urls.dart';
+import 'package:bakar_herbs/core/network/error_handler.dart';
+import 'package:bakar_herbs/core/network/save_api.dart';
+import 'package:bakar_herbs/data/models/base_response.dart';
+import 'package:bakar_herbs/features/auth/data/model/user_model.dart';
 import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
-import 'package:bakar_herbs/features/auth/data/model/forgot_password_model.dart';
-import 'package:bakar_herbs/features/auth/data/model/forgot_password_request.dart';
-import 'package:bakar_herbs/features/auth/data/model/user_register_request.dart';
-
+import 'package:dio/dio.dart' hide Headers;
 import 'package:injectable/injectable.dart';
-import 'package:retrofit/http.dart';
-import '../../../../core/api_urls.dart';
-import '../../../../core/network/error_handler.dart';
-import '../../../../core/network/save_api.dart';
-import '../../../../data/models/base_response.dart';
-
-import 'package:retrofit/error_logger.dart';
-
-import '../model/user_model.dart';
+import 'package:retrofit/retrofit.dart';
 
 part 'auth_repository.g.dart';
 
-@RestApi(baseUrl: ApiUrls.baseApiUrl)
+@RestApi()
 abstract class AuthServiceClient {
   factory AuthServiceClient(Dio dio, {String baseUrl}) = _AuthServiceClient;
 
   @POST(ApiUrls.login)
   Future<BaseResponse<LoginModel>> login(@Body() Map<String, dynamic> body);
 
-  @POST(ApiUrls.register)
-  Future<BaseResponse<LoginModel>> register(
-    @Body() UserRegisterRequestModel body,
-  );
-
   @POST(ApiUrls.logout)
-  Future<BaseResponse<Object>> logout();
+  Future<BaseResponse<bool>> logout(@Body() Map<String, dynamic> body);
 
   @POST(ApiUrls.forgotPassword)
-  Future<BaseResponse<ForgotPasswordResult>> forgotPassword(
-    @Body() ForgotPasswordRequest body,
-  );
+  Future<BaseResponse<bool>> forgotPassword(@Body() Map<String, dynamic> body);
 
-  @POST(ApiUrls.verifyResetOtp)
-  Future<BaseResponse<VerifyOtpResult>> verifyResetOtp(
-    @Body() VerifyOtpRequest body,
-  );
+  @POST(ApiUrls.verifyOtp)
+  Future<BaseResponse<bool>> verifyOtp(@Body() Map<String, dynamic> body);
 
   @POST(ApiUrls.resetPassword)
-  Future<BaseResponse<Object>> resetPassword(@Body() ResetPasswordRequest body);
+  Future<BaseResponse<bool>> resetPassword(@Body() Map<String, dynamic> body);
+
+  @POST(ApiUrls.changePassword)
+  Future<BaseResponse<LoginModel>> changePassword(
+    @Body() Map<String, dynamic> body,
+  );
+
+  @GET(ApiUrls.me)
+  Future<BaseResponse<UserModel>> getMe();
+
+  @PUT(ApiUrls.me)
+  Future<BaseResponse<bool>> updateMe(@Body() UpdateUserRequest body);
 }
 
 @injectable
 class AuthRepository {
-  final AuthServiceClient _authServiceClient;
+  final AuthServiceClient _client;
   final SafeApi _safeApi;
-
-  AuthRepository(this._authServiceClient, this._safeApi);
+  AuthRepository(this._client, this._safeApi);
 
   Future<Either<Failure, BaseResponse<LoginModel>>> login(
-    String phone,
-    String password,
+    Map<String, dynamic> body,
   ) async {
-    return await _safeApi.call(
-      apiCall: _authServiceClient.login({
-        "phone": phone,
-        "password": password,
-        "device_name": Platform.isAndroid ? "Android" : "iOS",
-      }),
-    );
+    return await _safeApi.call(apiCall: _client.login(body));
   }
 
-  Future<Either<Failure, BaseResponse<LoginModel>>> register(
-    UserRegisterRequestModel body,
+  Future<Either<Failure, BaseResponse<bool>>> logout(
+    Map<String, dynamic> body,
   ) async {
-    return await _safeApi.call(apiCall: _authServiceClient.register(body));
+    return await _safeApi.call(apiCall: _client.logout(body));
   }
 
-  Future<Either<Failure, BaseResponse<Object>>> logout() async {
-    return await _safeApi.call(apiCall: _authServiceClient.logout());
+  Future<Either<Failure, BaseResponse<bool>>> forgotPassword(
+    Map<String, dynamic> body,
+  ) async {
+    return await _safeApi.call(apiCall: _client.forgotPassword(body));
   }
 
-  Future<Either<Failure, BaseResponse<ForgotPasswordResult>>> forgotPassword(
-    ForgotPasswordRequest body,
+  Future<Either<Failure, BaseResponse<bool>>> verifyOtp(
+    Map<String, dynamic> body,
   ) async {
-    return await _safeApi.call(
-      apiCall: _authServiceClient.forgotPassword(body),
-    );
+    return await _safeApi.call(apiCall: _client.verifyOtp(body));
   }
 
-  Future<Either<Failure, BaseResponse<VerifyOtpResult>>> verifyResetOtp(
-    VerifyOtpRequest body,
+  Future<Either<Failure, BaseResponse<bool>>> resetPassword(
+    Map<String, dynamic> body,
   ) async {
-    return await _safeApi.call(
-      apiCall: _authServiceClient.verifyResetOtp(body),
-    );
+    return await _safeApi.call(apiCall: _client.resetPassword(body));
   }
 
-  Future<Either<Failure, BaseResponse<Object>>> resetPassword(
-    ResetPasswordRequest body,
+  Future<Either<Failure, BaseResponse<LoginModel>>> changePassword(
+    Map<String, dynamic> body,
   ) async {
-    return await _safeApi.call(apiCall: _authServiceClient.resetPassword(body));
+    return await _safeApi.call(apiCall: _client.changePassword(body));
+  }
+
+  Future<Either<Failure, BaseResponse<UserModel>>> getMe() async {
+    return await _safeApi.call(apiCall: _client.getMe());
+  }
+
+  Future<Either<Failure, BaseResponse<bool>>> updateMe(
+    UpdateUserRequest body,
+  ) async {
+    return await _safeApi.call(apiCall: _client.updateMe(body));
   }
 }

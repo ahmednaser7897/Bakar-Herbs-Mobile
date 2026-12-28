@@ -42,7 +42,7 @@ ThemeData lightTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       titleTextStyle: AppTextStyle.subTitle.copyWith(
-        color: AppColors.white,
+        color: AppColors.textMain,
         fontFamily: getIt<AppPreferences>().font,
       ),
     ),
@@ -97,19 +97,12 @@ ThemeData lightTheme() {
       ),
     ),
     // label style
-    switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.all(AppColors.grey),
-      trackColor: WidgetStateProperty.all(AppColors.primary),
-      overlayColor: WidgetStateProperty.all(AppColors.grey),
-      trackOutlineColor: WidgetStateProperty.all(AppColors.primary),
-    ),
-    checkboxTheme: CheckboxThemeData(
-      checkColor: WidgetStateProperty.all(AppColors.primary),
-      fillColor: WidgetStateProperty.all(AppColors.black),
-      side: const BorderSide(color: AppColors.primary),
-      overlayColor: WidgetStateProperty.all(AppColors.primary),
-      // overlayColor: WidgetStateProperty.all(AppColors.primary),
-      // fillColor: WidgetStateProperty.all(AppColors.primary),
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: AppColors.primary,
+      primary: AppColors.primary,
+      secondary: AppColors.secondary,
+      surface: AppColors.backGround2,
+      error: AppColors.error,
     ),
     radioTheme: RadioThemeData(
       fillColor: WidgetStateProperty.all(AppColors.primary),

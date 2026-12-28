@@ -1,5 +1,6 @@
 //import '../my_app.dart';
 
+import 'package:bakar_herbs/core/helpers/format_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 class Validations {
@@ -39,6 +40,38 @@ class Validations {
     } else {
       return null;
     }
+  }
+
+  // A number above zero
+  static String? priceValidation(String? value) {
+    final number = FormatHelper.parse(value);
+    if (value == null || value.trim().isEmpty) {
+      return 'This field is required'.tr();
+    }
+    return number == null || number <= 0 ? 'Write a correct number'.tr() : null;
+  }
+
+  // Empty, or a number that isn't negative
+  static String? optionalNumberValidation(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final number = FormatHelper.parse(value);
+    return number == null || number < 0 ? 'Write a correct number'.tr() : null;
+  }
+
+  static String? phoneValidation(String? value) {
+    final phone = FormatHelper.englishDigits(value?.trim() ?? '');
+    return RegExp(r'^01[0125]\d{8}$').hasMatch(phone)
+        ? null
+        : 'Write a correct mobile number'.tr();
+  }
+
+  static String? newPasswordValidation(String? value) {
+    final password = value ?? '';
+    return password.length >= 8 &&
+            RegExp('[0-9]').hasMatch(password) &&
+            RegExp('[^0-9]').hasMatch(password)
+        ? null
+        : '8 characters at least, with letters and a number'.tr();
   }
 
   static String? normalValidation(String? value) {

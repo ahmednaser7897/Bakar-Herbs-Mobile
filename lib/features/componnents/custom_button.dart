@@ -48,9 +48,7 @@ class CustomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double buttonHeight = height ?? 5.9.h;
-    final BorderRadius borderRadius = BorderRadius.circular(
-      radius?.sp ?? buttonHeight,
-    );
+    final BorderRadius borderRadius = BorderRadius.circular(radius?.sp ?? 14);
     final bool isGradient = butcolor == null;
 
     if (isLoading) {
@@ -66,7 +64,7 @@ class CustomButton extends StatelessWidget {
       width: width ?? double.infinity,
       decoration: BoxDecoration(
         color: butcolor,
-        gradient: isGradient ? AppColors.ctaGradient : null,
+        gradient: isGradient ? AppColors.primaryGradient : null,
         borderRadius: borderRadius,
         border: isGradient
             ? Border.all(
@@ -77,7 +75,7 @@ class CustomButton extends StatelessWidget {
         boxShadow: isGradient
             ? [
                 BoxShadow(
-                  color: AppColors.ctaGlow.withValues(alpha: 0.55),
+                  color: AppColors.primary.withValues(alpha: 0.25),
                   offset: Offset(0, 2.3.w),
                   blurRadius: 7.3.w,
                   spreadRadius: -0.9.w,

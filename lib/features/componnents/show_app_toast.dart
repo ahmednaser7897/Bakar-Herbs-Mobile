@@ -36,7 +36,7 @@ class CustomToast {
   static void show({
     required String message,
     ToastType type = ToastType.success,
-    Duration duration = const Duration(seconds: 2),
+    Duration duration = const Duration(seconds: 3),
   }) {
     final overlay = navigatorKey.currentState!.overlay!;
     late OverlayEntry entry;
@@ -70,14 +70,13 @@ class CustomToast {
                   ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.2),
-                    ),
+                    color: AppColors.backGround2,
+                    border: Border.all(color: color.withValues(alpha: 0.4)),
                     boxShadow: [
                       BoxShadow(
                         color: color.withValues(alpha: 0.3),
                         blurRadius: 20,
-                        spreadRadius: 10,
+                        spreadRadius: 0,
                         offset: const Offset(0, 3),
                       ),
                     ],

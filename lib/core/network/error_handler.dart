@@ -54,9 +54,10 @@ Failure _handleError(DioException error) {
       }
     case DioExceptionType.cancel:
       return DataSource.CANCEL.getFailure();
+    case DioExceptionType.connectionError:
+      return DataSource.NO_INTERNET_CONNECTION.getFailure();
     case DioExceptionType.unknown:
     case DioExceptionType.badCertificate:
-    case DioExceptionType.connectionError:
       return DataSource.DEFAULT.getFailure();
     case DioExceptionType.transformTimeout:
       return DataSource.CONNECT_TIMEOUT.getFailure();
@@ -65,7 +66,7 @@ Failure _handleError(DioException error) {
 
 String tryToGetMessageFromResponse(Response response, String defaultMessage) {
   try {
-    return response.data['title'];
+    return response.data['message'] ?? response.data['title'];
   } catch (error) {
     return defaultMessage;
   }

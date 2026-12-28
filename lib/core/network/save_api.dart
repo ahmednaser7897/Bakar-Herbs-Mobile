@@ -22,8 +22,6 @@ class SafeApi {
         // if (response is! T) {
         //   throw response as Exception;
         // }
-        log("Response: $response");
-        log("Response: ${response.status}");
         if (response.status == true) {
           // success
           // return right

@@ -48,7 +48,7 @@ class ImagePickerWidget extends StatelessWidget {
                 clipBehavior: Clip.hardEdge,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
-                  color: AppColors.iconBackGround,
+                  color: AppColors.backGround3,
                 ),
                 child: const AppAssetImage(
                   uri: AppAssets.add,

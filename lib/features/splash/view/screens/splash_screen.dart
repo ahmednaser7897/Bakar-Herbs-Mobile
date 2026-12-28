@@ -2,13 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:bakar_herbs/core/app_assets.dart';
+import 'package:bakar_herbs/core/app_colors.dart';
+import 'package:bakar_herbs/core/app_router.dart';
+import 'package:bakar_herbs/core/di/di.dart';
+import 'package:bakar_herbs/core/extensions.dart';
+import 'package:bakar_herbs/data/storage/local/app_prefs.dart';
+import 'package:bakar_herbs/features/componnents/app_asset_image.dart';
 
-import '../../../../core/app_colors.dart';
-import '../../../../core/app_router.dart';
-import '../../../../core/extensions.dart';
-import '../widgets/logo_tile.dart';
-
-/// Figma: AR - Launch – Splash. Brand gradient + logo, then the launch screen.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -17,23 +18,28 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  static const Duration _delay = Duration(seconds: 2);
-  Timer? timer;
+  static const Duration _delay = Duration(milliseconds: 1400);
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    timer = Timer(_delay, _goNext);
+    _timer = Timer(_delay, _goNext);
   }
 
   void _goNext() {
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    Navigator.pushReplacementNamed(context, Routes.launch);
+    if (!mounted) return;
+    Navigator.pushReplacementNamed(
+      context,
+      getIt<AppPreferences>().isUserLogin
+          ? Routes.mainScreen
+          : Routes.loginScreen,
+    );
   }
 
   @override
   void dispose() {
-   // timer?.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
@@ -42,29 +48,28 @@ class _SplashScreenState extends State<SplashScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: 
-                LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppColors.splashGradient1,
-                    AppColors.splashGradient2,
-                    AppColors.splashGradient3,
-                  ],
+        body: Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(gradient: AppColors.primaryGradient),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.easeOut,
+            builder: (context, value, child) => Opacity(
+              opacity: value,
+              child: Transform.scale(scale: .92 + value * .08, child: child),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AppAssetImage(
+                  uri: AppAssets.logoNameLight,
+                  width: 62.w,
+                  fit: BoxFit.contain,
                 ),
-              ),
+              ],
             ),
-           
-             Align(
-              alignment: AlignmentDirectional.center,
-              child: LogoTile(size: 55.w),
-            ),
-          ],
+          ),
         ),
       ),
     );

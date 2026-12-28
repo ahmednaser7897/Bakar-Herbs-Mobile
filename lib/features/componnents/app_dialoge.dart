@@ -74,7 +74,7 @@ void showAppDialog(
     desc: message,
     descTextStyle: AppTextStyle.hint.copyWith(),
     //btnCancelOnPress: () {},
-    btnOkColor: AppColors.white ,
+    btnOkColor: AppColors.white,
     btnOkText: 'ok',
 
     btnOkOnPress: () {},
@@ -108,7 +108,7 @@ void showCustomDialog(
     desc: message,
     descTextStyle: AppTextStyle.hint.copyWith(),
     btnCancelOnPress: btnCancelOnPress,
-    btnOkColor: AppColors.white ,
+    btnOkColor: AppColors.primary,
     btnCancelText: "Cancel".tr(),
     btnOkText: 'Ok'.tr(),
     btnOkOnPress: btnOkOnPress,

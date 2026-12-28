@@ -1,5 +1,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
+import 'pagination_model.dart';
+
 part 'base_response.g.dart';
 
 @JsonSerializable(genericArgumentFactories: true)
@@ -7,14 +9,22 @@ class BaseResponse<T> {
   int? statusCode;
   bool? status;
   String? message;
-  T? result;
+  PaginationModel? pagination;
+  T? data;
 
-  BaseResponse(this.statusCode, this.status, this.message, this.result);
+  BaseResponse(
+    this.statusCode,
+    this.status,
+    this.message,
+    this.pagination,
+    this.data,
+  );
 
   factory BaseResponse.fromJson(
     Map<String, dynamic> json,
     T Function(Object? json) fromJsonT,
   ) => _$BaseResponseFromJson(json, fromJsonT);
-  Map<String, dynamic> toJson(T Function(T value) toJsonT) =>
+
+  Map<String, dynamic> toJson(Object? Function(T value) toJsonT) =>
       _$BaseResponseToJson(this, toJsonT);
 }

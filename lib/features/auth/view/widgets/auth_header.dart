@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:bakar_herbs/core/app_colors.dart';
+import 'package:bakar_herbs/core/app_sized_box.dart';
+import 'package:bakar_herbs/core/text_style.dart';
+import 'package:bakar_herbs/core/app_assets.dart';
 import 'package:bakar_herbs/core/extensions.dart';
-
-import '../../../../core/app_assets.dart';
-import '../../../../core/app_sized_box.dart';
-import '../../../../core/text_style.dart';
 
 class AuthHeader extends StatelessWidget {
   final String? title;
   final String subtitle;
-
   const AuthHeader({super.key, this.title, required this.subtitle});
 
   @override
@@ -18,28 +14,13 @@ class AuthHeader extends StatelessWidget {
     return Column(
       children: [
         AppSizedBox.h2,
-        Center(
-          child: Image.asset(
-            AppAssets.appLogo,
-            height: 15.h,
-            width: 40.w,
-            fit: BoxFit.contain,
-          ),
-        ),
+        Image.asset(AppAssets.logoName, height: 17.h, fit: BoxFit.contain),
+        AppSizedBox.h3,
         if (title != null) ...[
-          Text(
-            title!.tr(),
-            style: AppTextStyle.headline.copyWith(fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
-          AppSizedBox.h2,
+          Text(title!, style: AppTextStyle.headline),
+          AppSizedBox.h1,
         ],
-
-        Text(
-          subtitle.tr(),
-          style: AppTextStyle.body.copyWith(color: AppColors.textSub),
-          textAlign: TextAlign.center,
-        ),
+        Text(subtitle, style: AppTextStyle.body, textAlign: TextAlign.center),
         AppSizedBox.h4,
       ],
     );

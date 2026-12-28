@@ -41,7 +41,7 @@ class CustomDropDownMenu extends StatelessWidget {
       ),
       decoration: InputDecoration(
         filled: true,
-        fillColor: AppColors.iconBackGround.withValues(alpha: 0.05),
+        fillColor: AppColors.backGround2,
         hintText: label,
         labelText: label,
         labelStyle: AppTextStyle.title.copyWith(

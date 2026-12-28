@@ -1,11 +1,8 @@
+import 'package:bakar_herbs/core/extensions.dart';
 import 'package:flutter/material.dart';
-import 'package:bakar_herbs/features/componnents/icon_button.dart'
-    show AppIcon, AppMainIconButton;
-import 'package:bakar_herbs/features/componnents/login_dialog.dart';
+import 'package:bakar_herbs/features/componnents/icon_button.dart' show AppIcon;
 
-import '../../../../core/app_assets.dart';
 import '../../../../core/app_colors.dart';
-import '../../core/app_router.dart';
 import '../../core/text_style.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -23,7 +20,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      title: Text(title, style: AppTextStyle.title),
+      title: Text(
+        title,
+        style: AppTextStyle.smallHeadline.copyWith(fontSize: 15.sp),
+      ),
       backgroundColor: AppColors.backGround,
       leadingWidth: 60,
       leading: Padding(
@@ -48,24 +48,4 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
-}
-
-class NotificationIcon extends StatelessWidget {
-  const NotificationIcon({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return AppMainIconButton(
-      icon: AppAssets.notification,
-      iconSize: 25,
-      iconColor: AppColors.black,
-      onTap: () {
-        LoginRequiredDialog.show(
-          onTap: () {
-            Navigator.pushNamed(context, Routes.notification);
-          },
-        );
-      },
-    );
-  }
 }

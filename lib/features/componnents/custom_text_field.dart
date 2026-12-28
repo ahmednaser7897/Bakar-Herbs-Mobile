@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:bakar_herbs/core/constants.dart';
-import 'package:intl/intl.dart' as intl;
 import 'package:bakar_herbs/core/extensions.dart';
 import 'dart:ui' as ui;
 
@@ -66,10 +65,6 @@ class CustomTextField extends StatefulWidget {
 }
 
 class _CustomTextFieldState extends State<CustomTextField> {
-  bool isRTL(String text) {
-    return intl.Bidi.detectRtlDirectionality(text);
-  }
-
   final ValueNotifier<TextDirection> _textDir = ValueNotifier(
     ui.TextDirection.ltr,
   );
@@ -77,12 +72,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
   @override
   void initState() {
     super.initState();
-    bool isR = isRTL(widget.controller.text);
-    if (isR) {
-      _textDir.value = TextDirection.rtl;
-    } else {
-      _textDir.value = TextDirection.ltr;
-    }
 
     showPassword = true;
   }
@@ -135,12 +124,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 final dir = getDirection(input);
                 if (dir != value) _textDir.value = dir;
               }
-              bool isR = isRTL(input);
-              if (isR) {
-                _textDir.value = TextDirection.rtl;
-              } else {
-                _textDir.value = TextDirection.ltr;
-              }
               if (widget.onChange != null) {
                 widget.onChange!(input);
               }
@@ -172,6 +155,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 : false,
             validator: widget.validator,
             decoration: InputDecoration(
+              filled: true,
+              fillColor: AppColors.backGround2,
               contentPadding: EdgeInsets.symmetric(
                 vertical: widget.verticalContentPadding ?? 1.2.h,
                 horizontal: widget.horizontalContentPadding ?? 3.w,
@@ -211,7 +196,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                             showPassword
                                 ? Icons.visibility
                                 : Icons.visibility_off,
-                            color: AppColors.black,
+                            color: AppColors.textSub,
                           ),
                         ),
                       ),
@@ -237,12 +222,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
               hintText: widget.hint!,
               labelText: widget.hint!,
               labelStyle: TextStyle(
-                fontSize: 16,
-                color: AppColors.textSub.withValues(alpha: 0.5),
+                fontSize: 14,
+                color: AppColors.textSub.withValues(alpha: 0.8),
               ),
               hintStyle: TextStyle(
-                fontSize: 16,
-                color: AppColors.textSub.withValues(alpha: 0.5),
+                fontSize: 14,
+                color: AppColors.textSub.withValues(alpha: 0.8),
               ),
               enabledBorder: enabledBorder(radius: widget.radius.sp),
               border: border(radius: widget.radius.sp),
@@ -257,34 +242,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
     );
   }
 
+  // Arabic letters go right to left and Latin ones left to right.
+  // Empty fields and numbers follow the language of the app.
   TextDirection getDirection(String v) {
-    final string = v.trim();
-    if (string.isEmpty) return TextDirection.ltr;
-    final firstUnit = string.codeUnitAt(0);
-    if (firstUnit > 0x0600 && firstUnit < 0x06FF ||
-        firstUnit > 0x0750 && firstUnit < 0x077F ||
-        firstUnit > 0x07C0 && firstUnit < 0x07EA ||
-        firstUnit > 0x0840 && firstUnit < 0x085B ||
-        firstUnit > 0x08A0 && firstUnit < 0x08B4 ||
-        firstUnit > 0x08E3 && firstUnit < 0x08FF ||
-        firstUnit > 0xFB50 && firstUnit < 0xFBB1 ||
-        firstUnit > 0xFBD3 && firstUnit < 0xFD3D ||
-        firstUnit > 0xFD50 && firstUnit < 0xFD8F ||
-        firstUnit > 0xFD92 && firstUnit < 0xFDC7 ||
-        firstUnit > 0xFDF0 && firstUnit < 0xFDFC ||
-        firstUnit > 0xFE70 && firstUnit < 0xFE74 ||
-        firstUnit > 0xFE76 && firstUnit < 0xFEFC ||
-        firstUnit > 0x10800 && firstUnit < 0x10805 ||
-        firstUnit > 0x1B000 && firstUnit < 0x1B0FF ||
-        firstUnit > 0x1D165 && firstUnit < 0x1D169 ||
-        firstUnit > 0x1D16D && firstUnit < 0x1D172 ||
-        firstUnit > 0x1D17B && firstUnit < 0x1D182 ||
-        firstUnit > 0x1D185 && firstUnit < 0x1D18B ||
-        firstUnit > 0x1D1AA && firstUnit < 0x1D1AD ||
-        firstUnit > 0x1D242 && firstUnit < 0x1D244) {
-      return TextDirection.rtl;
-    }
-    return TextDirection.ltr;
+    if (RegExp('[\\u0600-\\u06FF]').hasMatch(v)) return TextDirection.rtl;
+    if (RegExp('[a-zA-Z]').hasMatch(v)) return TextDirection.ltr;
+    return Directionality.of(context);
   }
 }
 
@@ -298,10 +261,7 @@ OutlineInputBorder errorBorder({double? radius}) {
 OutlineInputBorder disabledBorder({double? radius}) {
   return OutlineInputBorder(
     borderRadius: BorderRadius.circular(radius ?? 10),
-    borderSide: BorderSide(
-      color: AppColors.black.withValues(alpha: 0.1),
-      width: 1,
-    ),
+    borderSide: const BorderSide(color: AppColors.borderColor, width: 1),
   );
 }
 
@@ -315,19 +275,13 @@ OutlineInputBorder focusedBorder({double? radius}) {
 OutlineInputBorder border({double? radius}) {
   return OutlineInputBorder(
     borderRadius: BorderRadius.circular(radius ?? 10),
-    borderSide: BorderSide(
-      color: AppColors.black.withValues(alpha: 0.1),
-      width: 1,
-    ),
+    borderSide: const BorderSide(color: AppColors.borderColor, width: 1),
   );
 }
 
 OutlineInputBorder enabledBorder({double? radius}) {
   return OutlineInputBorder(
     borderRadius: BorderRadius.circular(radius ?? 10),
-    borderSide: BorderSide(
-      color: AppColors.black.withValues(alpha: 0.2),
-      width: 1,
-    ),
+    borderSide: const BorderSide(color: AppColors.borderColor, width: 1),
   );
 }

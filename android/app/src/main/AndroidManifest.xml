@@ -1,21 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     
     <uses-permission android:name="android.permission.CAMERA"/>
     
     <application
-        android:label="Bakar Herbs"
+        android:label="عطارة بكار"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:networkSecurityConfig="@xml/network_security_config"
          android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher">
-         <meta-data
-        android:name="io.flutter.network-policy"
-        android:resource="@xml/network_security_config"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -36,16 +30,6 @@
             <meta-data
               android:name="flutter_deeplinking_enabled"
               android:value="false" />
-            <!-- Cars links -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="https"
-                    android:host="hala-cars.com"
-                    />
-            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -56,9 +40,6 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-             <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyCnIUnjAsiHKOv_aDj427_uGIn0YEsMpZM" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
@@ -72,19 +53,9 @@
         </intent>
     </queries>
     <queries>
-    <intent>
-        <action android:name="android.intent.action.SENDTO" />
-        <data android:scheme="mailto" />
-    </intent>
-
-    <intent>
-        <action android:name="android.intent.action.VIEW" />
-        <data android:scheme="https" />
-    </intent>
-
-    <intent>
-        <action android:name="android.intent.action.VIEW" />
-        <data android:scheme="whatsapp" />
-    </intent>
-</queries>
+        <intent>
+            <action android:name="android.intent.action.DIAL"/>
+            <data android:scheme="tel"/>
+        </intent>
+    </queries>
 </manifest>

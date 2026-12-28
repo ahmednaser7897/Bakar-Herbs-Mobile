@@ -6,17 +6,20 @@ part of 'pagination_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-Pagination _$PaginationFromJson(Map<String, dynamic> json) => Pagination(
-  count: (json['count'] as num?)?.toInt(),
-  pages: (json['pages'] as num?)?.toInt(),
-  currentPage: (json['current_page'] as num?)?.toInt(),
-  hasNext: json['has_next'] as bool?,
-);
+PaginationModel _$PaginationModelFromJson(Map<String, dynamic> json) =>
+    PaginationModel(
+      pageIndex: (json['pageIndex'] as num?)?.toInt(),
+      pageSize: (json['pageSize'] as num?)?.toInt(),
+      totalCount: (json['totalCount'] as num?)?.toInt(),
+      totalPages: (json['totalPages'] as num?)?.toInt(),
+      hasNextPage: json['hasNextPage'] as bool?,
+    );
 
-Map<String, dynamic> _$PaginationToJson(Pagination instance) =>
+Map<String, dynamic> _$PaginationModelToJson(PaginationModel instance) =>
     <String, dynamic>{
-      'count': ?instance.count,
-      'pages': ?instance.pages,
-      'current_page': ?instance.currentPage,
-      'has_next': ?instance.hasNext,
+      'pageIndex': ?instance.pageIndex,
+      'pageSize': ?instance.pageSize,
+      'totalCount': ?instance.totalCount,
+      'totalPages': ?instance.totalPages,
+      'hasNextPage': ?instance.hasNextPage,
     };

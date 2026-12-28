@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:bakar_herbs/core/app_colors.dart';
 import 'package:bakar_herbs/core/constants.dart';
 import 'package:bakar_herbs/core/di/di.dart';
 import 'package:bakar_herbs/data/storage/local/app_prefs.dart';
@@ -103,18 +104,15 @@ class AppIcon extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.12),
+              color: AppColors.backGround2,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: Colors.black.withValues(alpha: 0.2),
-                width: 0.5,
-              ),
+              border: Border.all(color: AppColors.borderColor),
             ),
             child:
                 icon ??
                 const Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: Colors.black,
+                  color: AppColors.primary,
                   size: 18,
                 ),
           ),
