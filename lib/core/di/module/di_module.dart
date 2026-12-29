@@ -1,3 +1,4 @@
+import 'package:bakar_herbs/features/addresses/data/repository/addresses_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:injectable/injectable.dart';
@@ -57,6 +58,9 @@ abstract class DIModule {
 
   SettingsServiceClient getSettingsServiceClient(Dio dio) =>
       SettingsServiceClient(dio);
+
+  AddressesServiceClient getAddressesServiceClient(Dio dio) =>
+      AddressesServiceClient(dio);
 
   AuthServiceClient getAuthServiceClient(Dio dio) => AuthServiceClient(dio);
 

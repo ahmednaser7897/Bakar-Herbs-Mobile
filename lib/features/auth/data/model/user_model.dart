@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:bakar_herbs/features/auth/data/enums/gender.dart';
 
 part 'user_model.g.dart';
 
@@ -32,7 +33,14 @@ class UserModel {
   String? id;
   String? name;
   String? phoneNumber;
+  String? email;
   String? imageUrl;
+  Gender? gender;
+  String? birthDate;
+  // Counted by the server from the birth date
+  int? age;
+  String? bio;
+  String? lastLoginAt;
   bool? isActive;
   List<String>? roles;
 
@@ -40,7 +48,13 @@ class UserModel {
     this.id,
     this.name,
     this.phoneNumber,
+    this.email,
     this.imageUrl,
+    this.gender,
+    this.birthDate,
+    this.age,
+    this.bio,
+    this.lastLoginAt,
     this.isActive,
     this.roles,
   });
@@ -50,26 +64,28 @@ class UserModel {
   Map<String, dynamic> toJson() => _$UserModelToJson(this);
 }
 
-@JsonSerializable(includeIfNull: false)
-class UpdateUserRequest {
-  String? name;
-  String? phone;
-  String? imageUrl;
-
-  UpdateUserRequest({this.name, this.phone, this.imageUrl});
-
-  factory UpdateUserRequest.fromJson(Map<String, dynamic> json) =>
-      _$UpdateUserRequestFromJson(json);
-  Map<String, dynamic> toJson() => _$UpdateUserRequestToJson(this);
-}
-
+// Adds a user, or saves my account (which has no password)
 @JsonSerializable(includeIfNull: false)
 class UserRequest {
   String? name;
   String? phone;
   String? password;
+  String? email;
+  String? imageUrl;
+  Gender? gender;
+  String? birthDate;
+  String? bio;
 
-  UserRequest({this.name, this.phone, this.password});
+  UserRequest({
+    this.name,
+    this.phone,
+    this.password,
+    this.email,
+    this.imageUrl,
+    this.gender,
+    this.birthDate,
+    this.bio,
+  });
 
   factory UserRequest.fromJson(Map<String, dynamic> json) =>
       _$UserRequestFromJson(json);

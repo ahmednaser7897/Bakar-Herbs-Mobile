@@ -19,6 +19,8 @@ import 'package:internet_connection_checker/internet_connection_checker.dart'
 import 'package:shared_preferences/shared_preferences.dart' as _i460;
 
 import '../../data/storage/local/app_prefs.dart' as _i74;
+import '../../features/addresses/data/repository/addresses_repository.dart'
+    as _i1004;
 import '../../features/auth/data/repository/auth_repository.dart' as _i104;
 import '../../features/customer_invoices/controller/customer_invoice_form_cubit.dart'
     as _i763;
@@ -130,6 +132,9 @@ Future<_i174.GetIt> $initGetIt(
   gh.factory<_i87.SettingsServiceClient>(
     () => dIModule.getSettingsServiceClient(gh<_i361.Dio>()),
   );
+  gh.factory<_i1004.AddressesServiceClient>(
+    () => dIModule.getAddressesServiceClient(gh<_i361.Dio>()),
+  );
   gh.factory<_i104.AuthServiceClient>(
     () => dIModule.getAuthServiceClient(gh<_i361.Dio>()),
   );
@@ -142,6 +147,12 @@ Future<_i174.GetIt> $initGetIt(
   gh.factory<_i718.SuppliersRepository>(
     () => _i718.SuppliersRepository(
       gh<_i718.SuppliersServiceClient>(),
+      gh<_i871.SafeApi>(),
+    ),
+  );
+  gh.factory<_i1004.AddressesRepository>(
+    () => _i1004.AddressesRepository(
+      gh<_i1004.AddressesServiceClient>(),
       gh<_i871.SafeApi>(),
     ),
   );

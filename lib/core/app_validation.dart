@@ -127,6 +127,11 @@ class Validations {
     }
   }
 
+  static String? optionalEmailValidation(String? value) {
+    final email = value?.trim() ?? '';
+    return email.isEmpty ? null : emailValidation(email);
+  }
+
   static String? numberValidation(String? value) {
     if (value == null || value.isEmpty) {
       return 'This field is required'.tr();

@@ -38,7 +38,7 @@ abstract class AuthServiceClient {
   Future<BaseResponse<UserModel>> getMe();
 
   @PUT(ApiUrls.me)
-  Future<BaseResponse<bool>> updateMe(@Body() UpdateUserRequest body);
+  Future<BaseResponse<bool>> updateMe(@Body() UserRequest body);
 }
 
 @injectable
@@ -87,9 +87,7 @@ class AuthRepository {
     return await _safeApi.call(apiCall: _client.getMe());
   }
 
-  Future<Either<Failure, BaseResponse<bool>>> updateMe(
-    UpdateUserRequest body,
-  ) async {
+  Future<Either<Failure, BaseResponse<bool>>> updateMe(UserRequest body) async {
     return await _safeApi.call(apiCall: _client.updateMe(body));
   }
 }

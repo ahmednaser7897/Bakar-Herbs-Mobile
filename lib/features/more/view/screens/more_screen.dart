@@ -9,6 +9,7 @@ import 'package:bakar_herbs/data/storage/local/app_prefs.dart';
 import 'package:bakar_herbs/features/componnents/app_card.dart';
 import 'package:bakar_herbs/features/componnents/confirm_sheet.dart';
 import 'package:bakar_herbs/features/componnents/info_widgets.dart';
+import 'package:bakar_herbs/features/componnents/user_avatar.dart';
 import 'package:bakar_herbs/features/auth/data/repository/auth_repository.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -41,6 +42,8 @@ class MoreScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(15, 14, 15, 90),
       children: [
         Text('More'.tr(), style: AppTextStyle.subHeadline),
+        const SizedBox(height: 12),
+        const _MyAccountCard(),
         SectionTitle(title: 'Selling'.tr()),
         _MoreGroup(
           items: [
@@ -115,7 +118,6 @@ class MoreScreen extends StatelessWidget {
               'Who uses the app',
               () => open(Routes.users),
             ),
-            (Icons.person_rounded, 'My account', () => open(Routes.profile)),
             (
               Icons.lock_rounded,
               'Change password',
@@ -131,6 +133,47 @@ class MoreScreen extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+// Who is logged in. It reads the saved copy again after an edit
+class _MyAccountCard extends StatefulWidget {
+  const _MyAccountCard();
+
+  @override
+  State<_MyAccountCard> createState() => _MyAccountCardState();
+}
+
+class _MyAccountCardState extends State<_MyAccountCard> {
+  @override
+  Widget build(BuildContext context) {
+    final user = getIt<AppPreferences>().loadUserData;
+    return AppCard(
+      onTap: () async {
+        await Navigator.pushNamed(context, Routes.profile);
+        if (mounted) setState(() {});
+      },
+      child: Row(
+        children: [
+          UserAvatar(imageUrl: user?.imageUrl, name: user?.name, size: 54),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(user?.name ?? '', style: AppTextStyle.title),
+                Text('My account'.tr(), style: AppTextStyle.body),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 14,
+            color: AppColors.grey,
+          ),
+        ],
+      ),
     );
   }
 }

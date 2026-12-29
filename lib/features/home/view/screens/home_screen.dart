@@ -13,6 +13,7 @@ import 'package:bakar_herbs/features/componnents/app_asset_image.dart';
 import 'package:bakar_herbs/features/componnents/app_card.dart';
 import 'package:bakar_herbs/features/componnents/app_load_view.dart';
 import 'package:bakar_herbs/features/componnents/info_widgets.dart';
+import 'package:bakar_herbs/features/componnents/user_avatar.dart';
 import 'package:bakar_herbs/features/home/view/widgets/sales_bars.dart';
 import 'package:bakar_herbs/features/reports/data/models/report_model.dart';
 import 'package:bakar_herbs/features/reports/data/repository/reports_repository.dart';
@@ -35,7 +36,7 @@ class HomeScreen extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _header(home),
+            _header(home, () => open(Routes.profile)),
             AppSizedBox.h2,
             _todayCard(home, () => open(Routes.dailySaleForm)),
             _alerts(home, open),
@@ -100,8 +101,8 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _header(HomeModel home) {
-    final name = getIt<AppPreferences>().loadUserData?.name ?? '';
+  Widget _header(HomeModel home, VoidCallback onUser) {
+    final user = getIt<AppPreferences>().loadUserData;
     return Row(
       children: [
         AppAssetImage(
@@ -116,11 +117,17 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(home.shopName ?? '', style: AppTextStyle.smallHeadline),
-              Text('${'Hello'.tr()} $name', style: AppTextStyle.body),
+              Text(
+                '${'Hello'.tr()} ${user?.name ?? ''} • ${FormatHelper.date(home.today)}',
+                style: AppTextStyle.body,
+              ),
             ],
           ),
         ),
-        Text(FormatHelper.date(home.today), style: AppTextStyle.body),
+        GestureDetector(
+          onTap: onUser,
+          child: UserAvatar(imageUrl: user?.imageUrl, name: user?.name),
+        ),
       ],
     );
   }

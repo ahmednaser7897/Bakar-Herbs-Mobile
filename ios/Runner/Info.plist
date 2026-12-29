@@ -24,10 +24,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>لحفظ مكان العنوان لما تختار مكانك الحالي</string>
 	<key>NSCameraUsageDescription</key>
-	<string>لتصوير المنتجات وفواتير الشراء</string>
+	<string>لتصوير المنتجات وفواتير الشراء وصورة الحساب</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>لاختيار صور المنتجات وفواتير الشراء</string>
+	<string>لاختيار صور المنتجات وفواتير الشراء وصورة الحساب</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

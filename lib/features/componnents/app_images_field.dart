@@ -1,17 +1,10 @@
-import 'dart:io';
-
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:bakar_herbs/core/app_colors.dart';
 import 'package:bakar_herbs/core/text_style.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:bakar_herbs/core/api_urls.dart';
-import 'package:bakar_herbs/core/di/di.dart';
 import 'package:bakar_herbs/features/componnents/app_network_image.dart';
+import 'package:bakar_herbs/features/componnents/image_upload.dart';
 import 'package:bakar_herbs/features/componnents/loading_widget.dart';
-import 'package:bakar_herbs/features/componnents/show_app_toast.dart';
-import 'package:bakar_herbs/features/componnents/show_bottom_sheet.dart';
-import 'package:bakar_herbs/features/lookups/data/repository/lookups_repository.dart';
 
 // Uploads each picture when it is chosen, and keeps the paths the server gave back
 class AppImagesField extends StatefulWidget {
@@ -34,53 +27,18 @@ class AppImagesField extends StatefulWidget {
 class _AppImagesFieldState extends State<AppImagesField> {
   bool _isUploading = false;
 
-  Future<void> _pick(ImageSource source) async {
-    Navigator.pop(context);
-    final image = await ImagePicker().pickImage(
-      source: source,
-      maxWidth: 1600,
-      maxHeight: 1600,
-      imageQuality: 80,
-    );
-    if (image == null || !mounted) return;
-    setState(() => _isUploading = true);
-    final result = await getIt<LookupsRepository>().uploadImage(
-      File(image.path),
+  Future<void> _choose() async {
+    final source = await chooseImageSource(context, widget.label);
+    if (source == null) return;
+    final path = await pickAndUploadImage(
+      source,
+      onUploading: () {
+        if (mounted) setState(() => _isUploading = true);
+      },
     );
     if (!mounted) return;
     setState(() => _isUploading = false);
-    result.fold(
-      (l) => CustomToast.show(message: l.message, type: ToastType.error),
-      (r) => widget.onChanged([...widget.images, r.data!]),
-    );
-  }
-
-  void _choose() {
-    FocusScope.of(context).unfocus();
-    showAppBottomSheet(
-      context: context,
-      title: widget.label,
-      body: Column(
-        children: [
-          ListTile(
-            leading: const Icon(
-              Icons.photo_camera_rounded,
-              color: AppColors.primary,
-            ),
-            title: Text('Camera'.tr(), style: AppTextStyle.subTitle),
-            onTap: () => _pick(ImageSource.camera),
-          ),
-          ListTile(
-            leading: const Icon(
-              Icons.photo_library_rounded,
-              color: AppColors.primary,
-            ),
-            title: Text('Gallery'.tr(), style: AppTextStyle.subTitle),
-            onTap: () => _pick(ImageSource.gallery),
-          ),
-        ],
-      ),
-    );
+    if (path != null) widget.onChanged([...widget.images, path]);
   }
 
   @override

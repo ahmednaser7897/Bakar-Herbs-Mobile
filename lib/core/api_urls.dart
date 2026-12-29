@@ -24,6 +24,7 @@ class ApiUrls {
   static const String changePassword = 'Auth/changePassword';
   static const String me = 'Auth/me';
   static const String users = 'User';
+  static const String addresses = 'UserAddress';
 
   static const String upload = 'Upload';
   static const String shopSetting = 'ShopSetting';

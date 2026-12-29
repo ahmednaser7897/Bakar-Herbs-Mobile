@@ -41,6 +41,11 @@ import 'package:bakar_herbs/features/purchases/view/screens/purchases_screen.dar
 import 'package:bakar_herbs/features/reports/view/screens/expiring_screen.dart';
 import 'package:bakar_herbs/features/reports/view/screens/reports_screen.dart';
 import 'package:bakar_herbs/features/settings/view/screens/shop_setting_screen.dart';
+import 'package:bakar_herbs/features/addresses/view/screens/address_form_screen.dart';
+import 'package:bakar_herbs/features/addresses/view/screens/map_picker_screen.dart';
+import 'package:bakar_herbs/features/addresses/view/screens/addresses_screen.dart';
+import 'package:bakar_herbs/features/more/view/screens/my_account_screen.dart';
+import 'package:bakar_herbs/features/settings/view/screens/user_details_screen.dart';
 import 'package:bakar_herbs/features/settings/view/screens/user_form_screen.dart';
 import 'package:bakar_herbs/features/settings/view/screens/users_screen.dart';
 import 'package:bakar_herbs/features/shortages/data/models/shortage_model.dart';
@@ -101,7 +106,12 @@ class Routes {
   static const String shopSetting = "/settings/shop";
   static const String users = "/settings/users";
   static const String userForm = "/settings/users/form";
+  static const String userDetails = "/settings/users/details";
   static const String profile = "/profile";
+  static const String profileForm = "/profile/form";
+  static const String addresses = "/addresses";
+  static const String addressForm = "/addresses/form";
+  static const String mapPicker = "/addresses/map";
 }
 
 class AppRouter {
@@ -239,7 +249,17 @@ class AppRouter {
       case Routes.userForm:
         return page(const UserFormScreen());
       case Routes.profile:
-        return page(const ProfileScreen());
+        return page(const MyAccountScreen());
+      case Routes.profileForm:
+        return page(ProfileScreen(user: map['user']));
+      case Routes.userDetails:
+        return page(UserDetailsScreen(user: map['user']));
+      case Routes.addresses:
+        return page(const AddressesScreen());
+      case Routes.addressForm:
+        return page(AddressFormScreen(address: map['address']));
+      case Routes.mapPicker:
+        return page(MapPickerScreen(initial: map['initial']));
       default:
         return page(
           Scaffold(body: Center(child: Text('This page does not exist'.tr()))),

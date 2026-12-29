@@ -4,6 +4,8 @@ import 'package:bakar_herbs/features/customer_invoices/data/models/customer_invo
 import 'package:bakar_herbs/features/lookups/data/enums/unit_type.dart';
 import 'package:bakar_herbs/features/products/data/models/product_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:bakar_herbs/core/helpers/location_helper.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
@@ -76,5 +78,37 @@ void main() {
       final json = CustomerLineRequest(productId: 1, amount: 20).toJson();
       expect(json, {'productId': 1, 'amount': 20.0});
     });
+  });
+
+  // Tests have no native side, exactly like a copy installed before geolocator
+  test('a missing location plugin is explained, not hidden', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final result = await LocationHelper.current();
+    expect(
+      result.fold((reason) => reason, (_) => ''),
+      'Stop the app and install it again to use the location',
+    );
+  });
+
+  test('a place gives its name without repeating, and the city and area', () {
+    final place = PlaceInfo.fromPlacemark(
+      const Placemark(
+        thoroughfare: 'شارع التحرير',
+        subLocality: 'الدقي',
+        locality: '',
+        subAdministrativeArea: 'الجيزة',
+        administrativeArea: 'الجيزة',
+      ),
+    );
+    expect(place.name, 'شارع التحرير، الدقي، الجيزة');
+    expect(place.city, 'الجيزة');
+    expect(place.area, 'الدقي');
+    expect(PlaceInfo.fromPlacemark(const Placemark()).name, isNull);
+    expect(
+      PlaceInfo.fromPlacemark(
+        const Placemark(thoroughfare: 'طريق بدون اسم', locality: 'المناوات'),
+      ).name,
+      'المناوات',
+    );
   });
 }

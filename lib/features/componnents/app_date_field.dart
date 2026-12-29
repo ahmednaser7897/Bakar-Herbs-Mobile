@@ -12,6 +12,8 @@ class AppDateField extends StatefulWidget {
   final bool isRequired;
   final DateTime? firstDate;
   final DateTime? lastDate;
+  // Asks for the year first, because a birth date is far from today
+  final bool isBirthDate;
   const AppDateField({
     super.key,
     required this.label,
@@ -20,6 +22,7 @@ class AppDateField extends StatefulWidget {
     this.isRequired = true,
     this.firstDate,
     this.lastDate,
+    this.isBirthDate = false,
   });
 
   @override
@@ -73,7 +76,9 @@ class _AppDateFieldState extends State<AppDateField> {
         FocusScope.of(context).unfocus();
         final first = widget.firstDate ?? DateTime(2020);
         final last = widget.lastDate ?? DateTime.now();
-        var initial = DateTime.tryParse(widget.value ?? '') ?? DateTime.now();
+        var initial =
+            DateTime.tryParse(widget.value ?? '') ??
+            (widget.isBirthDate ? DateTime(2000) : DateTime.now());
         if (initial.isAfter(last)) initial = last;
         if (initial.isBefore(first)) initial = first;
         final date = await showDatePicker(
@@ -81,6 +86,9 @@ class _AppDateFieldState extends State<AppDateField> {
           initialDate: initial,
           firstDate: first,
           lastDate: last,
+          initialDatePickerMode: widget.isBirthDate
+              ? DatePickerMode.year
+              : DatePickerMode.day,
         );
         if (date != null) widget.onChanged(FormatHelper.serverDate(date));
       },

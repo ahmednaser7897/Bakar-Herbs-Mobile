@@ -239,7 +239,7 @@ class _AuthServiceClient implements AuthServiceClient {
   }
 
   @override
-  Future<BaseResponse<bool>> updateMe(UpdateUserRequest body) async {
+  Future<BaseResponse<bool>> updateMe(UserRequest body) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
