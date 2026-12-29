@@ -18,6 +18,7 @@ import 'package:bakar_herbs/features/componnents/show_app_toast.dart';
 import 'package:bakar_herbs/features/lookups/data/models/lookup_data.dart';
 import 'package:bakar_herbs/features/products/data/models/product_model.dart';
 import 'package:bakar_herbs/features/products/data/repository/products_repository.dart';
+import 'package:bakar_herbs/features/products/view/widgets/profit_lines.dart';
 
 class ProductFormScreen extends StatefulWidget {
   final ProductModel? product;
@@ -34,13 +35,16 @@ class _PackDraft {
   String? unitName;
   int? smallerIndex;
   final TextEditingController quantity;
+  final TextEditingController wholesale;
   _PackDraft({
     this.id,
     this.unitId,
     this.unitName,
     this.smallerIndex,
     double? quantity,
-  }) : quantity = TextEditingController(text: FormatHelper.input(quantity));
+    double? wholesale,
+  }) : quantity = TextEditingController(text: FormatHelper.input(quantity)),
+       wholesale = TextEditingController(text: FormatHelper.input(wholesale));
 }
 
 class _ProductFormScreenState extends State<ProductFormScreen> {
@@ -51,7 +55,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late final _descriptionController = TextEditingController(
     text: _old?.description,
   );
-  late final _barcodeController = TextEditingController(text: _old?.barcode);
   late final _costController = TextEditingController(
     text: FormatHelper.input(_old?.lastPurchaseCost),
   );
@@ -82,8 +85,41 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         unitName: pack.unitName,
         smallerIndex: pack.smallerIndex,
         quantity: pack.qtyOfSmaller,
+        wholesale: _oldWholesale(pack),
       ),
   ];
+
+  // A product saved with a wholesale price per unit shows it on its first pack
+  double? _oldWholesale(ProductPackModel pack) {
+    if (pack.hasOwnWholesalePrice == true) return pack.wholesalePrice;
+    final price = _old!.wholesalePrice;
+    final isFirst = pack == _old!.packs!.first;
+    return isFirst && price != null && _old!.wholesalePacks.isEmpty
+        ? price * pack.baseQuantity!
+        : null;
+  }
+
+  // How many units are in a pack, counting the packs inside it
+  double? _baseQuantity(_PackDraft pack) {
+    final quantity = FormatHelper.parse(pack.quantity.text);
+    if (quantity == null || quantity <= 0) return null;
+    if (pack.smallerIndex == null) return quantity;
+    final smaller = _baseQuantity(_packs[pack.smallerIndex!]);
+    return smaller == null ? null : quantity * smaller;
+  }
+
+  List<WholesaleLine> _wholesale() {
+    if (_packs.isEmpty) {
+      final price = FormatHelper.parse(_wholesaleController.text);
+      return [if (price != null) (pack: null, quantity: 1, price: price)];
+    }
+    return [
+      for (final pack in _packs)
+        if (_baseQuantity(pack) case final quantity?)
+          if (FormatHelper.parse(pack.wholesale.text) case final price?)
+            (pack: pack.unitName ?? '', quantity: quantity, price: price),
+    ];
+  }
 
   @override
   void dispose() {
@@ -91,12 +127,11 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
       _nameArController,
       _nameEnController,
       _descriptionController,
-      _barcodeController,
       _costController,
       _retailController,
       _wholesaleController,
       _minQtyController,
-      ..._packs.map((x) => x.quantity),
+      ..._packs.expand((x) => [x.quantity, x.wholesale]),
     ]) {
       controller.dispose();
     }
@@ -110,15 +145,19 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     nameAr: _text(_nameArController),
     nameEn: _text(_nameEnController),
     description: _text(_descriptionController),
-    barcode: _text(_barcodeController),
     categoryId: _categoryId,
     brandId: _brandId,
     supplierId: _supplierId,
     baseUnitId: _unitId,
     lastPurchaseCost: FormatHelper.parse(_costController.text),
     retailPrice: FormatHelper.parse(_retailController.text),
-    wholesalePrice: FormatHelper.parse(_wholesaleController.text),
-    wholesaleMinQty: FormatHelper.parse(_minQtyController.text),
+    // With packs, the wholesale price is the one of the pack
+    wholesalePrice: _packs.isEmpty
+        ? FormatHelper.parse(_wholesaleController.text)
+        : null,
+    wholesaleMinQty: _packs.isEmpty
+        ? FormatHelper.parse(_minQtyController.text)
+        : null,
     isActive: _old?.isActive ?? true,
     imageUrls: _images,
     packs: [
@@ -128,27 +167,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
           unitId: pack.unitId,
           qtyOfSmaller: FormatHelper.parse(pack.quantity.text),
           smallerIndex: pack.smallerIndex,
+          wholesalePrice: FormatHelper.parse(pack.wholesale.text),
         ),
     ],
   );
-
-  // What is earned from one unit, while the prices are written
-  Widget _profit() {
-    final cost = FormatHelper.parse(_costController.text);
-    final retail = FormatHelper.parse(_retailController.text);
-    final wholesale = FormatHelper.parse(_wholesaleController.text);
-    if (cost == null || retail == null) return const SizedBox();
-    final isLoss = retail < cost || (wholesale != null && wholesale < cost);
-    return NoteBox(
-      text: [
-        '${'Retail profit'.tr()}: ${FormatHelper.money(retail - cost)}',
-        if (wholesale != null)
-          '${'Wholesale profit'.tr()}: ${FormatHelper.money(wholesale - cost)}',
-      ].join('   •   '),
-      color: isLoss ? AppColors.error : AppColors.green,
-      icon: isLoss ? Icons.warning_amber_rounded : Icons.savings_outlined,
-    );
-  }
 
   Future<dynamic> _addLookup(BuildContext context, LookupType type) =>
       Navigator.pushNamed(
@@ -232,33 +254,39 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             ),
           ],
         ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: AppNumberField(
-                controller: _wholesaleController,
-                label: 'Wholesale price'.tr(),
-                onChange: (_) => setState(() {}),
+        if (_packs.isEmpty)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: AppNumberField(
+                  controller: _wholesaleController,
+                  label: 'Wholesale price'.tr(),
+                  onChange: (_) => setState(() {}),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: AppNumberField(
-                controller: _minQtyController,
-                label: 'Wholesale from'.tr(),
-                suffix: _unitName,
+              const SizedBox(width: 10),
+              Expanded(
+                child: AppNumberField(
+                  controller: _minQtyController,
+                  label: 'Wholesale from'.tr(),
+                  suffix: _unitName,
+                ),
               ),
-            ),
-          ],
-        ),
-        _profit(),
+            ],
+          ),
         SectionTitle(
           title: 'Packs (optional)'.tr(),
           action: 'Add a pack'.tr(),
           onAction: () => setState(() => _packs.add(_PackDraft())),
         ),
         for (final (index, pack) in _packs.indexed) _packCard(index, pack),
+        ProfitLines(
+          unit: _unitName ?? '',
+          cost: FormatHelper.parse(_costController.text),
+          retail: FormatHelper.parse(_retailController.text),
+          wholesale: _wholesale(),
+        ),
         SectionTitle(title: 'More details (optional)'.tr()),
         AppPickerField(
           label: 'Brand'.tr(),
@@ -280,7 +308,6 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
             _supplierName = item?.title;
           }),
         ),
-        CustomTextField(controller: _barcodeController, hint: 'Barcode'.tr()),
         CustomTextField(
           controller: _descriptionController,
           hint: 'Description (optional)'.tr(),
@@ -337,6 +364,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                   controller: pack.quantity,
                   label: 'Contains'.tr(),
                   isRequired: true,
+                  onChange: (_) => setState(() {}),
                 ),
               ),
               const SizedBox(width: 10),
@@ -352,11 +380,21 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                         child: Text(_packs[i].unitName ?? '-'),
                       ),
                   ],
-                  onChanged: (value) =>
-                      pack.smallerIndex = value == -1 ? null : value,
+                  onChanged: (value) => setState(
+                    () => pack.smallerIndex = value == -1 ? null : value,
+                  ),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 10),
+          AppNumberField(
+            controller: pack.wholesale,
+            label: pack.unitName == null
+                ? 'Wholesale price'.tr()
+                : '${'Wholesale price of one'.tr()} ${pack.unitName}',
+            suffix: 'EGP'.tr(),
+            onChange: (_) => setState(() {}),
           ),
         ],
       ),

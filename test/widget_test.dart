@@ -60,6 +60,17 @@ void main() {
       expect(product.packs!.first.baseQuantity, 25.0);
     });
 
+    test('the smallest pack with its own wholesale price comes first', () {
+      final product = ProductModel.fromJson({
+        'packs': [
+          {'id': 3, 'baseQuantity': 120, 'hasOwnWholesalePrice': true},
+          {'id': 2, 'baseQuantity': 12, 'hasOwnWholesalePrice': true},
+          {'id': 1, 'baseQuantity': 6, 'hasOwnWholesalePrice': false},
+        ],
+      });
+      expect(product.wholesalePacks.map((x) => x.id), [2, 3]);
+    });
+
     // The server reads a missing value as its default, but refuses a null
     test('a request leaves out what is empty', () {
       final json = CustomerLineRequest(productId: 1, amount: 20).toJson();

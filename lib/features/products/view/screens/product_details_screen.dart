@@ -17,6 +17,7 @@ import 'package:bakar_herbs/features/componnents/custom_app_bar.dart';
 import 'package:bakar_herbs/features/componnents/info_widgets.dart';
 import 'package:bakar_herbs/features/products/data/models/product_model.dart';
 import 'package:bakar_herbs/features/products/data/repository/products_repository.dart';
+import 'package:bakar_herbs/features/products/view/widgets/price_group.dart';
 
 typedef _ProductPage = ({
   ProductModel product,
@@ -46,6 +47,10 @@ class ProductDetailsScreen extends StatelessWidget {
     );
   }
 
+  // "box (10 pieces)"
+  String _packTitle(ProductPackModel pack, String unit) =>
+      '${pack.unitName} (${FormatHelper.quantity(pack.baseQuantity)} $unit)';
+
   Widget _content(
     BuildContext context,
     ProductModel product,
@@ -55,6 +60,9 @@ class ProductDetailsScreen extends StatelessWidget {
     final repository = getIt<ProductsRepository>();
     final unit = product.baseUnitName ?? '';
     final images = product.imageUrls ?? [];
+    final packs = product.packs ?? [];
+    final wholesalePacks = product.wholesalePacks;
+    final cost = product.lastPurchaseCost;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -133,66 +141,92 @@ class ProductDetailsScreen extends StatelessWidget {
             color: AppColors.green,
             icon: Icons.local_offer_rounded,
           ),
-        SectionTitle(title: '${'Prices for one'.tr()} $unit'),
-        AppCard(
-          child: Column(
-            children: [
-              InfoLine(
-                label: 'Retail price'.tr(),
-                value: FormatHelper.money(product.retailPrice),
-                isBold: true,
+        SectionTitle(title: 'Prices'.tr()),
+        PriceGroup(
+          title: 'Retail'.tr(),
+          icon: Icons.shopping_basket_rounded,
+          color: AppColors.primary,
+          items: [
+            (
+              title: unit,
+              price: product.retailPrice ?? 0,
+              profit: product.retailProfit,
+            ),
+            for (final pack in packs)
+              (
+                title: _packTitle(pack, unit),
+                price: pack.retailPrice ?? 0,
+                profit: pack.cost == null
+                    ? null
+                    : pack.retailPrice! - pack.cost!,
               ),
-              if (product.wholesalePrice != null)
-                InfoLine(
-                  label:
-                      '${'Wholesale, from'.tr()} ${FormatHelper.quantity(product.wholesaleMinQty)} $unit',
-                  value: FormatHelper.money(product.wholesalePrice),
-                  isBold: true,
-                ),
-              InfoLine(
-                label: 'Last purchase cost'.tr(),
-                value: product.lastPurchaseCost == null
-                    ? '-'
-                    : FormatHelper.money(product.lastPurchaseCost),
+          ],
+        ),
+        if (wholesalePacks.isEmpty && product.wholesalePrice != null)
+          PriceGroup(
+            title: 'Wholesale'.tr(),
+            note:
+                '${'from the first'.tr()} ${FormatHelper.quantity(product.wholesaleMinQty)} $unit',
+            icon: Icons.inventory_2_rounded,
+            color: AppColors.secondary,
+            items: [
+              (
+                title: unit,
+                price: product.wholesalePrice!,
+                profit: product.wholesaleProfit,
               ),
-              if (product.retailProfit != null)
-                InfoLine(
-                  label: 'Retail profit'.tr(),
-                  value: FormatHelper.money(product.retailProfit),
-                  color: product.retailProfit! < 0
-                      ? AppColors.error
-                      : AppColors.green,
-                ),
-              if (product.wholesaleProfit != null)
-                InfoLine(
-                  label: 'Wholesale profit'.tr(),
-                  value: FormatHelper.money(product.wholesaleProfit),
-                  color: product.wholesaleProfit! < 0
-                      ? AppColors.error
-                      : AppColors.green,
-                ),
-              if (product.barcode != null)
-                InfoLine(label: 'Barcode'.tr(), value: product.barcode!),
-              if (product.supplierName != null)
-                InfoLine(label: 'Supplier'.tr(), value: product.supplierName!),
             ],
           ),
-        ),
-        if ((product.packs ?? []).isNotEmpty) ...[
-          SectionTitle(title: 'Packs'.tr()),
+        // Each pack has its price, and what one unit costs inside it
+        for (final pack in wholesalePacks)
+          PriceGroup(
+            title: 'Wholesale'.tr(),
+            icon: Icons.inventory_2_rounded,
+            color: AppColors.secondary,
+            items: [
+              (
+                title: '$unit ${'inside the pack'.tr()}',
+                price: pack.wholesalePrice! / pack.baseQuantity!,
+                profit: cost == null
+                    ? null
+                    : pack.wholesalePrice! / pack.baseQuantity! - cost,
+              ),
+              (
+                title: _packTitle(pack, unit),
+                price: pack.wholesalePrice!,
+                profit: pack.wholesaleProfit,
+              ),
+            ],
+          ),
+        if (cost != null)
+          PriceGroup(
+            title: 'Purchase cost'.tr(),
+            icon: Icons.local_shipping_rounded,
+            color: AppColors.textSub,
+            items: [
+              (title: unit, price: cost, profit: null),
+              for (final pack in packs)
+                (
+                  title: _packTitle(pack, unit),
+                  price: pack.cost ?? 0,
+                  profit: null,
+                ),
+            ],
+          ),
+        if (product.barcode != null || product.supplierName != null)
           AppCard(
             child: Column(
               children: [
-                for (final pack in product.packs!)
+                if (product.barcode != null)
+                  InfoLine(label: 'Barcode'.tr(), value: product.barcode!),
+                if (product.supplierName != null)
                   InfoLine(
-                    label:
-                        '${pack.unitName} (${FormatHelper.quantity(pack.baseQuantity)} $unit)',
-                    value: FormatHelper.money(pack.retailPrice),
+                    label: 'Supplier'.tr(),
+                    value: product.supplierName!,
                   ),
               ],
             ),
           ),
-        ],
         if (history.isNotEmpty) ...[
           SectionTitle(title: 'Purchase price history'.tr()),
           for (final line in history)

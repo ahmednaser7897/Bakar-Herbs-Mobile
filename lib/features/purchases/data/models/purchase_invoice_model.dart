@@ -61,6 +61,8 @@ class PurchaseLineModel {
   double? baseUnitCost;
   double? lineTotal;
   String? expiryDate;
+  // New selling prices written with the line, not saved yet
+  UpdatePricesRequest? prices;
 
   PurchaseLineModel({
     this.id,
@@ -74,6 +76,7 @@ class PurchaseLineModel {
     this.baseUnitCost,
     this.lineTotal,
     this.expiryDate,
+    this.prices,
   });
 
   factory PurchaseLineModel.fromJson(Map<String, dynamic> json) =>
@@ -119,6 +122,7 @@ class PurchaseLineRequest {
   double? quantity;
   double? unitPrice;
   String? expiryDate;
+  UpdatePricesRequest? prices;
 
   PurchaseLineRequest({
     this.productId,
@@ -126,11 +130,38 @@ class PurchaseLineRequest {
     this.quantity,
     this.unitPrice,
     this.expiryDate,
+    this.prices,
   });
 
   factory PurchaseLineRequest.fromJson(Map<String, dynamic> json) =>
       _$PurchaseLineRequestFromJson(json);
   Map<String, dynamic> toJson() => _$PurchaseLineRequestToJson(this);
+}
+
+// Only the prices that changed
+@JsonSerializable(includeIfNull: false)
+class UpdatePricesRequest {
+  double? retailPrice;
+  double? wholesalePrice;
+  List<UpdatePackPriceRequest>? packs;
+
+  UpdatePricesRequest({this.retailPrice, this.wholesalePrice, this.packs});
+
+  factory UpdatePricesRequest.fromJson(Map<String, dynamic> json) =>
+      _$UpdatePricesRequestFromJson(json);
+  Map<String, dynamic> toJson() => _$UpdatePricesRequestToJson(this);
+}
+
+@JsonSerializable(includeIfNull: false)
+class UpdatePackPriceRequest {
+  int? id;
+  double? wholesalePrice;
+
+  UpdatePackPriceRequest({this.id, this.wholesalePrice});
+
+  factory UpdatePackPriceRequest.fromJson(Map<String, dynamic> json) =>
+      _$UpdatePackPriceRequestFromJson(json);
+  Map<String, dynamic> toJson() => _$UpdatePackPriceRequestToJson(this);
 }
 
 @JsonSerializable()
@@ -152,7 +183,6 @@ class CostAlertModel {
   double? oldCost;
   double? newCost;
   double? retailPrice;
-  double? wholesalePrice;
 
   CostAlertModel({
     this.productId,
@@ -160,7 +190,6 @@ class CostAlertModel {
     this.oldCost,
     this.newCost,
     this.retailPrice,
-    this.wholesalePrice,
   });
 
   factory CostAlertModel.fromJson(Map<String, dynamic> json) =>

@@ -9,26 +9,28 @@ import 'package:bakar_herbs/features/componnents/info_widgets.dart';
 import 'package:bakar_herbs/features/componnents/show_bottom_sheet.dart';
 import 'package:bakar_herbs/features/purchases/data/models/purchase_invoice_model.dart';
 import 'package:bakar_herbs/features/products/data/models/product_model.dart';
+import 'package:bakar_herbs/features/products/view/widgets/profit_lines.dart';
 
 // Asks for one product of an order: how it was packed, how many and for how much
 Future<PurchaseLineModel?> showPurchaseLineSheet({
   required BuildContext context,
   required ProductModel product,
   PurchaseLineModel? line,
-  bool hasExpiry = true,
+  // A return has no expiry date and doesn't change the prices
+  bool isReturn = false,
 }) async {
   return await showAppBottomSheet(
     context: context,
     title: product.name ?? '',
-    body: _LineForm(product: product, line: line, hasExpiry: hasExpiry),
+    body: _LineForm(product: product, line: line, isReturn: isReturn),
   );
 }
 
 class _LineForm extends StatefulWidget {
   final ProductModel product;
   final PurchaseLineModel? line;
-  final bool hasExpiry;
-  const _LineForm({required this.product, this.line, required this.hasExpiry});
+  final bool isReturn;
+  const _LineForm({required this.product, this.line, required this.isReturn});
 
   @override
   State<_LineForm> createState() => _LineFormState();
@@ -42,6 +44,46 @@ class _LineFormState extends State<_LineForm> {
   late final _priceController = TextEditingController(
     text: FormatHelper.input(widget.line?.unitPrice),
   );
+  // The selling prices now, or the new ones already written for this line
+  late final _retailController = TextEditingController(
+    text: FormatHelper.input(
+      widget.line?.prices?.retailPrice ?? widget.product.retailPrice,
+    ),
+  );
+  late final _wholesaleController = TextEditingController(
+    text: FormatHelper.input(
+      widget.line?.prices?.wholesalePrice ?? widget.product.wholesalePrice,
+    ),
+  );
+  late final List<({ProductPackModel pack, TextEditingController price})>
+  _packPrices = [
+    for (final pack in _pricedPacks)
+      (
+        pack: pack,
+        price: TextEditingController(
+          text: FormatHelper.input(
+            widget.line?.prices?.packs
+                    ?.where((x) => x.id == pack.id)
+                    .firstOrNull
+                    ?.wholesalePrice ??
+                (pack.hasOwnWholesalePrice == true
+                    ? pack.wholesalePrice
+                    : null),
+          ),
+        ),
+      ),
+  ];
+
+  // Wholesale is written for the pack. With no wholesale yet, for the first one
+  List<ProductPackModel> get _pricedPacks {
+    final packs = widget.product.wholesalePacks;
+    if (packs.isNotEmpty || widget.product.wholesalePrice != null) return packs;
+    return [...?widget.product.packs?.take(1)];
+  }
+
+  bool get _hasUnitWholesale =>
+      _packPrices.isEmpty && widget.product.wholesalePrice != null;
+
   // 0 = the base unit
   late int _packId = widget.line?.productPackId ?? 0;
   late String? _expiry = widget.line?.expiryDate;
@@ -54,7 +96,96 @@ class _LineFormState extends State<_LineForm> {
   void dispose() {
     _quantityController.dispose();
     _priceController.dispose();
+    _retailController.dispose();
+    _wholesaleController.dispose();
+    for (final item in _packPrices) {
+      item.price.dispose();
+    }
     super.dispose();
+  }
+
+  // null when nothing changed, so the server leaves the prices as they are
+  UpdatePricesRequest? _newPrices() {
+    if (widget.isReturn) return null;
+    double? changed(TextEditingController controller, double? old) {
+      final price = FormatHelper.parse(controller.text);
+      return price == null ||
+              FormatHelper.input(price) == FormatHelper.input(old)
+          ? null
+          : price;
+    }
+
+    final retail = changed(_retailController, widget.product.retailPrice);
+    final wholesale = _hasUnitWholesale
+        ? changed(_wholesaleController, widget.product.wholesalePrice)
+        : null;
+    final packs = [
+      for (final item in _packPrices)
+        if (changed(
+              item.price,
+              item.pack.hasOwnWholesalePrice == true
+                  ? item.pack.wholesalePrice
+                  : null,
+            )
+            case final price?)
+          UpdatePackPriceRequest(id: item.pack.id, wholesalePrice: price),
+    ];
+    if (retail == null && wholesale == null && packs.isEmpty) return null;
+    return UpdatePricesRequest(
+      retailPrice: retail,
+      wholesalePrice: wholesale,
+      packs: packs,
+    );
+  }
+
+  List<Widget> _sellingPrices(double? cost) {
+    final unit = widget.product.baseUnitName ?? '';
+    final unitWholesale = FormatHelper.parse(_wholesaleController.text);
+    return [
+      SectionTitle(title: 'Selling prices'.tr()),
+      AppNumberField(
+        controller: _retailController,
+        label: '${'Retail price of one'.tr()} $unit',
+        suffix: 'EGP'.tr(),
+        isRequired: true,
+        onChange: (_) => setState(() {}),
+      ),
+      if (_hasUnitWholesale) ...[
+        const SizedBox(height: 14),
+        AppNumberField(
+          controller: _wholesaleController,
+          label: '${'Wholesale price of one'.tr()} $unit',
+          suffix: 'EGP'.tr(),
+          onChange: (_) => setState(() {}),
+        ),
+      ],
+      for (final item in _packPrices) ...[
+        const SizedBox(height: 14),
+        AppNumberField(
+          controller: item.price,
+          label: '${'Wholesale price of one'.tr()} ${item.pack.unitName}',
+          suffix: 'EGP'.tr(),
+          onChange: (_) => setState(() {}),
+        ),
+      ],
+      const SizedBox(height: 6),
+      ProfitLines(
+        unit: unit,
+        cost: cost,
+        retail: FormatHelper.parse(_retailController.text),
+        wholesale: [
+          if (_hasUnitWholesale && unitWholesale != null)
+            (pack: null, quantity: 1, price: unitWholesale),
+          for (final item in _packPrices)
+            if (FormatHelper.parse(item.price.text) case final price?)
+              (
+                pack: item.pack.unitName ?? '',
+                quantity: item.pack.baseQuantity!,
+                price: price,
+              ),
+        ],
+      ),
+    ];
   }
 
   void _save() {
@@ -72,6 +203,7 @@ class _LineFormState extends State<_LineForm> {
         unitPrice: price,
         lineTotal: quantity * price,
         expiryDate: _expiry,
+        prices: _newPrices(),
       ),
     );
   }
@@ -122,7 +254,7 @@ class _LineFormState extends State<_LineForm> {
               ),
             ],
           ),
-          if (widget.hasExpiry) ...[
+          if (!widget.isReturn) ...[
             const SizedBox(height: 14),
             AppDateField(
               label: 'Expiry date (optional)'.tr(),
@@ -149,6 +281,8 @@ class _LineFormState extends State<_LineForm> {
               text:
                   '${'More than the last cost'.tr()} (${FormatHelper.money(oldCost)})',
             ),
+          if (!widget.isReturn)
+            ..._sellingPrices(price > 0 ? unitCost : oldCost),
           SizedBox(height: 1.h),
           CustomButton(
             text: widget.line == null ? 'Add'.tr() : 'Save'.tr(),

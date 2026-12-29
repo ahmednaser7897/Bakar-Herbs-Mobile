@@ -19,12 +19,12 @@ import 'package:bakar_herbs/features/purchases/view/widgets/purchase_line_sheet.
 class PurchaseLinesField extends StatelessWidget {
   final List<PurchaseLineModel> lines;
   final ValueChanged<List<PurchaseLineModel>> onChanged;
-  final bool hasExpiry;
+  final bool isReturn;
   const PurchaseLinesField({
     super.key,
     required this.lines,
     required this.onChanged,
-    this.hasExpiry = true,
+    this.isReturn = false,
   });
 
   Future<void> _add(BuildContext context) async {
@@ -38,7 +38,7 @@ class PurchaseLinesField extends StatelessWidget {
     final line = await showPurchaseLineSheet(
       context: context,
       product: item.data as ProductModel,
-      hasExpiry: hasExpiry,
+      isReturn: isReturn,
     );
     if (line != null) onChanged([...lines, line]);
   }
@@ -57,7 +57,7 @@ class PurchaseLinesField extends StatelessWidget {
       context: context,
       product: product,
       line: lines[index],
-      hasExpiry: hasExpiry,
+      isReturn: isReturn,
     );
     if (line != null) onChanged([...lines]..[index] = line);
   }
@@ -108,6 +108,13 @@ class PurchaseLinesField extends StatelessWidget {
                         Text(
                           '${'Expires on'.tr()} ${FormatHelper.date(line.expiryDate)}',
                           style: AppTextStyle.smallBody,
+                        ),
+                      if (line.prices != null)
+                        Text(
+                          'The selling price will be updated'.tr(),
+                          style: AppTextStyle.smallBody.copyWith(
+                            color: AppColors.green,
+                          ),
                         ),
                     ],
                   ),

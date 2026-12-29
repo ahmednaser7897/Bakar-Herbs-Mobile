@@ -166,7 +166,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 minWidth: 25,
                 minHeight: 25,
                 maxHeight: 55,
-                maxWidth: 55,
+                maxWidth: 90,
               ),
               prefixIconConstraints: (!widget.isPhone)
                   ? const BoxConstraints(

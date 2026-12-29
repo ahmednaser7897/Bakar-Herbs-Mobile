@@ -67,6 +67,11 @@ PurchaseLineModel _$PurchaseLineModelFromJson(Map<String, dynamic> json) =>
       baseUnitCost: (json['baseUnitCost'] as num?)?.toDouble(),
       lineTotal: (json['lineTotal'] as num?)?.toDouble(),
       expiryDate: json['expiryDate'] as String?,
+      prices: json['prices'] == null
+          ? null
+          : UpdatePricesRequest.fromJson(
+              json['prices'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$PurchaseLineModelToJson(PurchaseLineModel instance) =>
@@ -82,6 +87,7 @@ Map<String, dynamic> _$PurchaseLineModelToJson(PurchaseLineModel instance) =>
       'baseUnitCost': ?instance.baseUnitCost,
       'lineTotal': ?instance.lineTotal,
       'expiryDate': ?instance.expiryDate,
+      'prices': ?instance.prices?.toJson(),
     };
 
 PurchaseInvoiceRequest _$PurchaseInvoiceRequestFromJson(
@@ -134,6 +140,11 @@ PurchaseLineRequest _$PurchaseLineRequestFromJson(Map<String, dynamic> json) =>
       quantity: (json['quantity'] as num?)?.toDouble(),
       unitPrice: (json['unitPrice'] as num?)?.toDouble(),
       expiryDate: json['expiryDate'] as String?,
+      prices: json['prices'] == null
+          ? null
+          : UpdatePricesRequest.fromJson(
+              json['prices'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$PurchaseLineRequestToJson(
@@ -144,6 +155,40 @@ Map<String, dynamic> _$PurchaseLineRequestToJson(
   'quantity': ?instance.quantity,
   'unitPrice': ?instance.unitPrice,
   'expiryDate': ?instance.expiryDate,
+  'prices': ?instance.prices?.toJson(),
+};
+
+UpdatePricesRequest _$UpdatePricesRequestFromJson(Map<String, dynamic> json) =>
+    UpdatePricesRequest(
+      retailPrice: (json['retailPrice'] as num?)?.toDouble(),
+      wholesalePrice: (json['wholesalePrice'] as num?)?.toDouble(),
+      packs: (json['packs'] as List<dynamic>?)
+          ?.map(
+            (e) => UpdatePackPriceRequest.fromJson(e as Map<String, dynamic>),
+          )
+          .toList(),
+    );
+
+Map<String, dynamic> _$UpdatePricesRequestToJson(
+  UpdatePricesRequest instance,
+) => <String, dynamic>{
+  'retailPrice': ?instance.retailPrice,
+  'wholesalePrice': ?instance.wholesalePrice,
+  'packs': ?instance.packs?.map((e) => e.toJson()).toList(),
+};
+
+UpdatePackPriceRequest _$UpdatePackPriceRequestFromJson(
+  Map<String, dynamic> json,
+) => UpdatePackPriceRequest(
+  id: (json['id'] as num?)?.toInt(),
+  wholesalePrice: (json['wholesalePrice'] as num?)?.toDouble(),
+);
+
+Map<String, dynamic> _$UpdatePackPriceRequestToJson(
+  UpdatePackPriceRequest instance,
+) => <String, dynamic>{
+  'id': ?instance.id,
+  'wholesalePrice': ?instance.wholesalePrice,
 };
 
 SavePurchaseResultModel _$SavePurchaseResultModelFromJson(
@@ -169,7 +214,6 @@ CostAlertModel _$CostAlertModelFromJson(Map<String, dynamic> json) =>
       oldCost: (json['oldCost'] as num?)?.toDouble(),
       newCost: (json['newCost'] as num?)?.toDouble(),
       retailPrice: (json['retailPrice'] as num?)?.toDouble(),
-      wholesalePrice: (json['wholesalePrice'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$CostAlertModelToJson(CostAlertModel instance) =>
@@ -179,5 +223,4 @@ Map<String, dynamic> _$CostAlertModelToJson(CostAlertModel instance) =>
       'oldCost': ?instance.oldCost,
       'newCost': ?instance.newCost,
       'retailPrice': ?instance.retailPrice,
-      'wholesalePrice': ?instance.wholesalePrice,
     };

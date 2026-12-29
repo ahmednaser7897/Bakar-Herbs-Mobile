@@ -123,7 +123,7 @@ class _PurchaseReturnFormScreenState extends State<PurchaseReturnFormScreen> {
         if (widget.invoice == null)
           PurchaseLinesField(
             lines: _lines,
-            hasExpiry: false,
+            isReturn: true,
             onChanged: (lines) => setState(() => _lines = lines),
           ),
         for (final (index, line) in _orderLines.indexed)

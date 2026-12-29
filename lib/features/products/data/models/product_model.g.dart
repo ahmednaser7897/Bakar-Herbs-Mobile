@@ -95,6 +95,8 @@ ProductPackModel _$ProductPackModelFromJson(Map<String, dynamic> json) =>
       cost: (json['cost'] as num?)?.toDouble(),
       retailPrice: (json['retailPrice'] as num?)?.toDouble(),
       wholesalePrice: (json['wholesalePrice'] as num?)?.toDouble(),
+      wholesaleProfit: (json['wholesaleProfit'] as num?)?.toDouble(),
+      hasOwnWholesalePrice: json['hasOwnWholesalePrice'] as bool?,
     );
 
 Map<String, dynamic> _$ProductPackModelToJson(ProductPackModel instance) =>
@@ -109,6 +111,8 @@ Map<String, dynamic> _$ProductPackModelToJson(ProductPackModel instance) =>
       'cost': ?instance.cost,
       'retailPrice': ?instance.retailPrice,
       'wholesalePrice': ?instance.wholesalePrice,
+      'wholesaleProfit': ?instance.wholesaleProfit,
+      'hasOwnWholesalePrice': ?instance.hasOwnWholesalePrice,
     };
 
 ProductOfferModel _$ProductOfferModelFromJson(Map<String, dynamic> json) =>
@@ -160,7 +164,6 @@ ProductRequest _$ProductRequestFromJson(Map<String, dynamic> json) =>
       brandId: (json['brandId'] as num?)?.toInt(),
       supplierId: (json['supplierId'] as num?)?.toInt(),
       baseUnitId: (json['baseUnitId'] as num?)?.toInt(),
-      barcode: json['barcode'] as String?,
       lastPurchaseCost: (json['lastPurchaseCost'] as num?)?.toDouble(),
       retailPrice: (json['retailPrice'] as num?)?.toDouble(),
       wholesalePrice: (json['wholesalePrice'] as num?)?.toDouble(),
@@ -183,7 +186,6 @@ Map<String, dynamic> _$ProductRequestToJson(ProductRequest instance) =>
       'brandId': ?instance.brandId,
       'supplierId': ?instance.supplierId,
       'baseUnitId': ?instance.baseUnitId,
-      'barcode': ?instance.barcode,
       'lastPurchaseCost': ?instance.lastPurchaseCost,
       'retailPrice': ?instance.retailPrice,
       'wholesalePrice': ?instance.wholesalePrice,
@@ -199,6 +201,7 @@ ProductPackRequest _$ProductPackRequestFromJson(Map<String, dynamic> json) =>
       unitId: (json['unitId'] as num?)?.toInt(),
       qtyOfSmaller: (json['qtyOfSmaller'] as num?)?.toDouble(),
       smallerIndex: (json['smallerIndex'] as num?)?.toInt(),
+      wholesalePrice: (json['wholesalePrice'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$ProductPackRequestToJson(ProductPackRequest instance) =>
@@ -207,4 +210,5 @@ Map<String, dynamic> _$ProductPackRequestToJson(ProductPackRequest instance) =>
       'unitId': ?instance.unitId,
       'qtyOfSmaller': ?instance.qtyOfSmaller,
       'smallerIndex': ?instance.smallerIndex,
+      'wholesalePrice': ?instance.wholesalePrice,
     };

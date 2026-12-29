@@ -113,6 +113,7 @@ class _PurchaseInvoiceFormScreenState extends State<PurchaseInvoiceFormScreen> {
               quantity: line.quantity,
               unitPrice: line.unitPrice,
               expiryDate: line.expiryDate,
+              prices: line.prices,
             ),
       ],
     );

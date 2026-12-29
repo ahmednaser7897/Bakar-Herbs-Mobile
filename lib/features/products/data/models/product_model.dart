@@ -63,6 +63,11 @@ class ProductModel {
     this.lastPurchase,
   });
 
+  // The packs with a wholesale price of their own, the smallest first
+  List<ProductPackModel> get wholesalePacks =>
+      [...?packs?.where((x) => x.hasOwnWholesalePrice == true)]
+        ..sort((a, b) => a.baseQuantity!.compareTo(b.baseQuantity!));
+
   factory ProductModel.fromJson(Map<String, dynamic> json) =>
       _$ProductModelFromJson(json);
   Map<String, dynamic> toJson() => _$ProductModelToJson(this);
@@ -80,6 +85,8 @@ class ProductPackModel {
   double? cost;
   double? retailPrice;
   double? wholesalePrice;
+  double? wholesaleProfit;
+  bool? hasOwnWholesalePrice;
 
   ProductPackModel({
     this.id,
@@ -92,6 +99,8 @@ class ProductPackModel {
     this.cost,
     this.retailPrice,
     this.wholesalePrice,
+    this.wholesaleProfit,
+    this.hasOwnWholesalePrice,
   });
 
   factory ProductPackModel.fromJson(Map<String, dynamic> json) =>
@@ -149,7 +158,6 @@ class ProductRequest {
   int? brandId;
   int? supplierId;
   int? baseUnitId;
-  String? barcode;
   double? lastPurchaseCost;
   double? retailPrice;
   double? wholesalePrice;
@@ -166,7 +174,6 @@ class ProductRequest {
     this.brandId,
     this.supplierId,
     this.baseUnitId,
-    this.barcode,
     this.lastPurchaseCost,
     this.retailPrice,
     this.wholesalePrice,
@@ -187,12 +194,14 @@ class ProductPackRequest {
   int? unitId;
   double? qtyOfSmaller;
   int? smallerIndex;
+  double? wholesalePrice;
 
   ProductPackRequest({
     this.id,
     this.unitId,
     this.qtyOfSmaller,
     this.smallerIndex,
+    this.wholesalePrice,
   });
 
   factory ProductPackRequest.fromJson(Map<String, dynamic> json) =>
